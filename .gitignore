@@ -53,3 +53,7 @@ app.*.map.json
 /mygo/YesPlayMusic
 /mygo/YesPlayMusic.exe
 /mygo/*.syso
+
+# WorkBuddy AI runtime state (root .workbuddy-ai is a junction to docs/.workbuddy-ai)
+docs/.workbuddy-ai/
+/.workbuddy-ai/
