@@ -7,6 +7,19 @@ English | [简体中文](AGENTS.zh-CN.md)
 - Build: Go 1.27.3 or later (`mygo/go.mod`); `go run .` in `mygo/` for development, `mygo/scripts/package.sh macos-arm64|macos-x64|windows-x64|windows-arm64|linux-x64|linux-arm64` for a package. libmpv is loaded at run time: Homebrew `mpv` on macOS, `libmpv2` on Linux, `libmpv-2.dll` beside the exe on Windows.
 - The version lives only in `appVersion` in `mygo/system.go`; `mygo/scripts/package.sh` reads it from there (`TestThePackagesTakeTheAppsVersion` checks it).
 - The app has no built-in online source: everything online comes from plugins ([plugin guide](docs/plugins.md)). New source ops go in `mygo/internal/plugin/source.go` (`Op` constants and `Source`), models in `mygo/internal/model`, cached requests in `mygo/internal/app/online`, and the docs.
+
+## AI workspace conventions
+
+- `AGENTS.md` (and its Chinese mirror `AGENTS.zh-CN.md`) is the single source of truth for agent behavior. Keep both files in sync.
+- All human-facing documents produced by AI live under `docs/`, grouped by function:
+  - `docs/plans/` — implementation plans, roadmaps, migration plans
+  - `docs/tasks/` — task breakdowns, checklists, progress notes
+  - `docs/prototypes/` — prototypes, mockups, design sketches
+  - `docs/research/` — research notes, upstream/release investigations
+  - `docs/decisions/` — architecture decision records and technical choices
+- Name files `YYYY-MM-DD-<short-topic>.md` in lowercase kebab-case. Product/user-facing docs follow the existing bilingual rule; internal AI notes may be in Chinese.
+- Do not create standalone Markdown files at the repo root or inside source directories for AI planning. Update the relevant file under `docs/` instead.
+- `.workbuddy-ai/` at the repo root is platform-managed runtime state (memory, caches). Leave it at the root; do not use it for human-facing documentation.
 - Release process and required secrets: [release guide](docs/releasing.md).
 - Keep history linear: no merge commits. Update a branch with `git rebase main`, never `git merge main`; land it on `main` with `git merge --ff-only <branch>` (rebase first if that fails). Pull with `git pull --rebase`.
 - Write commit messages and code comments in English.

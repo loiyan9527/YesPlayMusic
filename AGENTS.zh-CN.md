@@ -7,6 +7,19 @@
 - 构建：Go 1.27.3 或更新版本（见 `mygo/go.mod`）；开发时在 `mygo/` 下运行 `go run .`，打包用 `mygo/scripts/package.sh macos-arm64|macos-x64|windows-x64|windows-arm64|linux-x64|linux-arm64`。libmpv 在运行时加载：macOS 用 Homebrew 的 `mpv`，Linux 用 `libmpv2`，Windows 把 `libmpv-2.dll` 放在 exe 旁边。
 - 版本号只写在 `mygo/system.go` 的 `appVersion`；`mygo/scripts/package.sh` 从这里读取（`TestThePackagesTakeTheAppsVersion` 会检查）。
 - 应用不内置在线音乐源：所有在线音乐源都由插件提供（见[插件开发指南](docs/plugins.zh-CN.md)）。新增源操作时，更新 `mygo/internal/plugin/source.go`（`Op` 常量和 `Source`）、`mygo/internal/model` 中的模型、`mygo/internal/app/online` 中的缓存请求和文档。
+
+## AI 工作区约定
+
+- `AGENTS.md`（及其中文镜像 `AGENTS.zh-CN.md`）是 AI 行为的唯一规范来源，两份文件必须保持同步。
+- AI 产出的人工可读文档统一放在根目录 `docs/` 下，并按功能分子目录：
+  - `docs/plans/`：实施方案、路线图、迁移计划
+  - `docs/tasks/`：任务拆解、清单、进度记录
+  - `docs/prototypes/`：原型、线框图、设计草图
+  - `docs/research/`：调研笔记、上游/版本更新调查
+  - `docs/decisions/`：架构决策记录与技术选型
+- 文件名用 `YYYY-MM-DD-<简短主题>.md`，主题用小写短横线命名。面向用户/产品的文档遵循现有中英双语规则；内部 AI 笔记可用中文。
+- 不要在项目根目录或源码目录里散落 AI 规划用的 Markdown 文件；需要记录时更新 `docs/` 下对应分类的文件。
+- 根目录的 `.workbuddy-ai/` 是平台管理的运行时状态（记忆、缓存），保留在原位，不要把它当作人工文档目录。
 - 发布流程和所需的 Secrets 见[发布流程](docs/releasing.zh-CN.md)。
 - 保持提交历史线性，不创建合并提交。更新分支时用 `git rebase main`，不要用 `git merge main`；合入 `main` 时用 `git merge --ff-only <branch>`（失败则先变基）。拉取用 `git pull --rebase`。
 - 提交消息和代码注释用英文写。
