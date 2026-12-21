@@ -8,7 +8,8 @@
 - `https://github.com/loiyan9527/ypm-plugin-webdav` ← 上游 `https://github.com/qier222/ypm-plugin-webdav.git`
 - `https://github.com/loiyan9527/ypm-plugin-lingaiyuelx` ← 上游 `https://github.com/Linmord/ypm-plugin-lingaiyuelx.git`
 
-同步原则：`origin` = 用户自己的 fork，`upstream` = 源作者仓库（只读，不推送）。2026-12-21 起采用 dev 分支开发模式：`main`/`master` 保留为上游镜像，只快进；所有自有改动放 `dev`，同步时 `git fetch upstream` → 主分支快进 → `git switch dev && git rebase main` → push 到 `origin dev`。不在用户仓库里直接 merge 上游产生合并提交。
+同步原则：`origin` = 用户自己的 fork，`upstream` = 源作者仓库（只读，绝不推送）。2026-12-21 起采用 dev 分支开发模式：`main`/`master` 保留为上游镜像，只快进；所有自有改动放 `dev`，同步时 `git fetch upstream` → 主分支快进 → `git switch dev && git rebase main` → push 到 `origin dev`。不在用户仓库里直接 merge 上游产生合并提交。
+- 三个仓库的 `upstream` 远程均已设置 `pushurl = DISABLE`，并安装 `.git/hooks/pre-push` 钩子（拦截 remote 名为 upstream 或 URL 含 qier222/Linmord 的推送），手动和脚本触发都无法推送到上游。AGENTS.md 中英双语也已写明该规则。
 
 已为三个仓库配置 `upstream` 远程：
 - `D:/WorkSpace/Project-demo/ypm-plugin-webdav-publish`：upstream 默认分支 `main`，dev 分支领先 3 个提交，无落后，已推送到 origin/dev。
