@@ -20,6 +20,7 @@
 - 文件名用 `YYYY-MM-DD-<简短主题>.md`，主题用小写短横线命名。面向用户/产品的文档遵循现有中英双语规则；内部 AI 笔记可用中文。
 - 不要在项目根目录或源码目录里散落 AI 规划用的 Markdown 文件；需要记录时更新 `docs/` 下对应分类的文件。
 - 所有 AI 工具统一使用 `docs/memory/` 作为记忆目录；根目录的 `.workbuddy-ai/` 是指向 `docs/` 的目录联接，使平台工具仍可通过 `.workbuddy-ai/memory/` 访问同一份记忆。不要把它当作人工文档目录。
+- `upstream` 远程只读，禁止推送；其 push URL 已设为 `DISABLE`，并有 `pre-push` 钩子拦截。开发在 `dev` 分支进行，`main` 只快进跟随上游。
 - 发布流程和所需的 Secrets 见[发布流程](docs/releasing.zh-CN.md)。
 - 保持提交历史线性，不创建合并提交。更新分支时用 `git rebase main`，不要用 `git merge main`；合入 `main` 时用 `git merge --ff-only <branch>`（失败则先变基）。拉取用 `git pull --rebase`。
 - 提交消息和代码注释用英文写。
