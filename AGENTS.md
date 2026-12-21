@@ -19,7 +19,7 @@ English | [简体中文](AGENTS.zh-CN.md)
   - `docs/decisions/` — architecture decision records and technical choices
 - Name files `YYYY-MM-DD-<short-topic>.md` in lowercase kebab-case. Product/user-facing docs follow the existing bilingual rule; internal AI notes may be in Chinese.
 - Do not create standalone Markdown files at the repo root or inside source directories for AI planning. Update the relevant file under `docs/` instead.
-- Platform-managed runtime state (memory, caches) lives in `docs/.workbuddy-ai/`; the repo-root `.workbuddy-ai/` is a junction to it so platform tooling still works. Do not treat it as human-facing documentation.
+- All AI tools share one memory directory: `docs/memory/`. The repo-root `.workbuddy-ai/` is a junction to `docs/`, so platform tooling resolves `.workbuddy-ai/memory/` to the same place. Do not treat it as human-facing documentation.
 - Release process and required secrets: [release guide](docs/releasing.md).
 - Keep history linear: no merge commits. Update a branch with `git rebase main`, never `git merge main`; land it on `main` with `git merge --ff-only <branch>` (rebase first if that fails). Pull with `git pull --rebase`.
 - Write commit messages and code comments in English.
