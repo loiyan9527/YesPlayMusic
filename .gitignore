@@ -55,5 +55,6 @@ app.*.map.json
 /mygo/*.syso
 
 # WorkBuddy AI memory (root .workbuddy-ai is a junction to docs/)
-docs/memory/
-/.workbuddy-ai/
+.workbuddy-ai/
+
+docs/debug-log/
