@@ -22,7 +22,6 @@ import (
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/library"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/likes"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/lyrics"
-	"github.com/qier222/YesPlayMusic/mygo/internal/app/mcpserver"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/navigation"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/online"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/playback"
@@ -32,12 +31,10 @@ import (
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/shortcuts"
 	"github.com/qier222/YesPlayMusic/mygo/internal/cache"
 	files "github.com/qier222/YesPlayMusic/mygo/internal/library"
-	"github.com/qier222/YesPlayMusic/mygo/internal/mcp"
 	models "github.com/qier222/YesPlayMusic/mygo/internal/model"
 	"github.com/qier222/YesPlayMusic/mygo/internal/platform"
 	"github.com/qier222/YesPlayMusic/mygo/internal/player"
 	"github.com/qier222/YesPlayMusic/mygo/internal/plugin"
-	"github.com/qier222/YesPlayMusic/mygo/internal/ui/agent"
 	"github.com/qier222/YesPlayMusic/mygo/internal/ui/assets"
 	"github.com/qier222/YesPlayMusic/mygo/internal/ui/l10n"
 	"github.com/qier222/YesPlayMusic/mygo/internal/ui/shell"
@@ -67,9 +64,6 @@ func main() {
 // run makes the services, connects them and shows the window until the app
 // quits.
 func run() error {
-	if runBridge(os.Args[1:]) {
-		return nil
-	}
 	mygo.App.SetName(l10n.AppName)
 	// One instance runs, as Flutter's: a second launch brings its window
 	// back instead.
@@ -107,6 +101,13 @@ func run() error {
 	speak(prefs.Lang())
 	islandChoice(prefs, chosen.DynamicIsland)
 	live := settings.NewLive(prefs)
+	// The desktop lyrics window follows the setting wherever it is changed.
+	var desktop *desktopLyrics
+	live.OnChange = append(live.OnChange, func(t settings.Toggle, on bool) {
+		if t == settings.DesktopLyric && desktop != nil {
+			desktop.SetEnabled(on)
+		}
+	})
 
 	var window *mygo.Window
 	opened := make(chan struct{})
@@ -281,22 +282,7 @@ func run() error {
 	liked := likes.New()
 	covers := artwork.New(thumbs.Load, post)
 	covers.Hold = thumbs.Hold
-	toolsOver := &agent.App{
-		Playlists: lists, Lyrics: songLyrics,
-		Playback: playing, Library: songs, Likes: liked, Content: content, Plugins: extensions, Navigation: nav,
-		Post: post, Art: mediaArt(thumbs.Load, post), Rescan: songs.Rescan,
-	}
-	mcpCore := mcp.NewServer(mcp.NewRegistry(agent.Tools(toolsOver)), toolsOver, appVersion)
-	mcpCore.Stats = stats
-	mcpHTTP := mcp.NewFollower(&mcp.HTTPServer{Core: mcpCore})
-	mcpService := mcpserver.New(mcp.ParseConfig(prefs.Raw("mcp")), mcpHTTP,
-		func(c mcp.Config) { prefs.SetRaw("mcp", c) },
-		func(c mcp.Config) (int, int) { return mcpCore.Registry.Counts(toolsOver.Here(), c) })
-	mcpHTTP.HTTPServer.Changed = func() { post(mcpService.Changed) }
-	mcpService.OnTools = mcpCore.ToolsChanged
-	mcpService.Bridge = bridgeCommand()
 	shellApp := shell.App{
-		MCP:        mcpService,
 		Updater:    updater,
 		Analytics:  analytics,
 		Stats:      shellStats{stats, streams},
@@ -400,6 +386,11 @@ func run() error {
 		}, mygo.Screen.Displays()))
 		fitWindow(window)
 		window.Show()
+		desktop = newDesktopLyrics(live, words, playing)
+		if live.On(settings.DesktopLyric) {
+			desktop.SetEnabled(true)
+		}
+		mygo.App.OnWillQuit(func(*mygo.QuitEvent) { desktop.window.Close() })
 		mygo.Screen.OnDisplaysChanged(func() { keepMinimumSize(window, mygo.Screen.Displays()) })
 		window.OnMaximize(func() { maximized.Set(true) })
 		window.OnUnmaximize(func() { maximized.Set(false) })
@@ -420,7 +411,7 @@ func run() error {
 			post(func() {
 				events <- daily{
 					window: func() *mygo.Window { return window }, prefs: prefs, updater: updater, songs: songs,
-					plugins: extensions, mcp: mcpService, language: live.Lang,
+					plugins: extensions, language: live.Lang,
 				}.events()
 			})
 			return <-events
@@ -429,8 +420,6 @@ func run() error {
 			stats.Stop()
 			stats.Flush(2 * time.Second)
 		})
-		mcpService.Start()
-		mygo.App.OnWillQuit(func(*mygo.QuitEvent) { mcpHTTP.Close() })
 		listenToMedia(func(cmd shell.MediaCommand, pos time.Duration) { shell.RunMedia(shellApp, cmd, pos) })
 		if startMedia != nil {
 			startMedia(shellApp, post, func() { showWindow(window) }, mygo.App.Quit)

@@ -327,7 +327,7 @@
   "officialLastfmDesc": "Gehörte Titel bei Last.fm scrobbeln",
   "officialListenbrainzDesc": "Bei ListenBrainz oder eigenem Server scrobbeln",
   "officialDiscordDesc": "Zeigt auf Discord, was du hörst",
-  "officialWebdavDesc": "Musik von WebDAV-Servern wie NAS, Nextcloud oder OpenList abspielen",
+  "official123panDesc": "Musik von 123pan WebDAV mit Tags, Covern und Liedtexten abspielen",
 
   "capSuggest": "Vorschläge",
   "capLyrics": "Songtexte",
@@ -666,5 +666,13 @@
   "pluginDiagnostics": "Diagnose",
   "pluginDiagnosticsEmpty": "Noch keine Diagnosen",
   "pluginDiagnosticsEmptySub": "Konsolenausgaben, Lebenszyklusereignisse und Aufrufergebnisse dieser App-Sitzung erscheinen hier",
-  "explicitContent": "Explizite Inhalte"
+  "explicitContent": "Explizite Inhalte",
+  "settingsDesktopLyric": "Desktop-Lyrics",
+  "@settingsDesktopLyric": {"description": "Einstellung: Aktuelle Zeile in einem kleinen Immer-oben-Fenster anzeigen"},
+  "settingsDesktopLyricHint": "Aktuelle Zeile in einem kleinen Fenster über anderen Fenstern anzeigen",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Keine Lyrics",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Aktuellen Titel finden",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

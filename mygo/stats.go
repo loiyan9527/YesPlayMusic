@@ -9,7 +9,6 @@ import (
 	"github.com/qier222/YesPlayMusic/mygo/internal/analytics"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/about"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/library"
-	"github.com/qier222/YesPlayMusic/mygo/internal/app/mcpserver"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/online"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/plugins"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/settings"
@@ -69,7 +68,6 @@ type daily struct {
 	updater  *about.Updater
 	songs    *library.Library
 	plugins  *plugins.Manager
-	mcp      *mcpserver.Service
 	language func() string
 }
 
@@ -103,7 +101,7 @@ func (d daily) events() []analytics.Event {
 			"local_library_size": analytics.LibrarySize(len(d.songs.Tracks().Peek())),
 			"mini_lyric":         strconv.FormatBool(d.prefs.On(settings.MiniLyric)),
 			"minimize_to_tray":   strconv.FormatBool(d.prefs.On(settings.KeepRunning)),
-			"mcp_enabled":        strconv.FormatBool(d.mcp.Config().Enabled),
+			"mcp_enabled":        "false",
 			"plugin_count":       len(st.Plugins) + len(st.Disabled),
 		}},
 	}

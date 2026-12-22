@@ -329,7 +329,7 @@
   "officialLastfmDesc": "Dinlediklerinizi Last.fm'e kaydedin",
   "officialListenbrainzDesc": "ListenBrainz veya kendi sunucunuza scrobble gönderin",
   "officialDiscordDesc": "Dinlediğiniz şarkıyı Discord'da gösterin",
-  "officialWebdavDesc": "NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın",
+  "official123panDesc": "Etiketler, kapaklar ve şarkı sözleriyle 123pan WebDAV müziğini çal",
 
   "capSuggest": "Öneriler",
   "capLyrics": "Şarkı Sözleri",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "Tanılama",
   "pluginDiagnosticsEmpty": "Henüz tanılama kaydı yok",
   "pluginDiagnosticsEmptySub": "Bu oturumdaki konsol çıktıları, yaşam döngüsü olayları ve çağrı sonuçları burada görünür",
-  "explicitContent": "Müstehcen içerik"
+  "explicitContent": "Müstehcen içerik",
+  "settingsDesktopLyric": "Masaüstü şarkı sözleri",
+  "@settingsDesktopLyric": {"description": "Ayar: geçerli dizeyi her zaman üstteki küçük pencerede göster"},
+  "settingsDesktopLyricHint": "Geçerli dizeyi diğer uygulamaların üstünde kalan küçük pencerede göster",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Şarkı sözü yok",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Çalan şarkıyı bul",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

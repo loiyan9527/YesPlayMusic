@@ -22,7 +22,7 @@ const (
 )
 
 // ReleasesPage lists the releases, where an update downloads.
-const ReleasesPage = "https://github.com/qier222/YesPlayMusic/releases"
+const ReleasesPage = "https://github.com/loiyan9527/YesPlayMusic/releases"
 
 // Updater checks for a newer release, by hand and once a day; on the main
 // thread.

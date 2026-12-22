@@ -50,7 +50,7 @@ func TestTheTrayHasOnlyTheWindowWhenNothingPlays(t *testing.T) {
 		t.Fatal("no tray while the app keeps running")
 	}
 	got := strings.Join(w.tray.labels(), "|")
-	if want := l10n.TrayShowWindow() + "||" + l10n.TrayQuit(); got != want {
+	if want := l10n.TrayShowWindow() + "|" + l10n.SettingsDesktopLyric() + "||" + l10n.TrayQuit(); got != want {
 		t.Fatalf("menu %q, want %q", got, want)
 	}
 	if !w.tray.item(shell.TrayShowWindow).Default {
@@ -81,34 +81,35 @@ func TestTheTrayMenuFollowsWhatPlays(t *testing.T) {
 	if w.tray.item(shell.TrayLike).Label != "" || w.likes.Has(w.playback.Current().Peek().Key()) {
 		t.Errorf("like item %q after liking", w.tray.item(shell.TrayLike).Label)
 	}
-	shell.RunTray(w.app, shell.TrayShuffle)
+	if item := w.tray.item(shell.TrayPlayMode); item.Label != l10n.MiniRepeatOn() {
+		t.Errorf("initial play mode %q", item.Label)
+	}
+	shell.RunTray(w.app, shell.TrayPlayMode)
 	w.step(0)
-	if !w.tray.item(shell.TrayShuffle).Checked {
-		t.Error("shuffle not checked")
+	if item := w.tray.item(shell.TrayPlayMode); item.Label != l10n.MiniRepeatOne() || w.playback.Repeat().Peek() != playback.RepeatOne || w.playback.Shuffle().Peek() {
+		t.Errorf("one mode %+v, shuffle %v", item, w.playback.Shuffle().Peek())
 	}
-	for w.playback.Repeat().Peek() != playback.RepeatOne {
-		shell.RunTray(w.app, shell.TrayRepeat)
-		w.step(0)
+	shell.RunTray(w.app, shell.TrayPlayMode)
+	w.step(0)
+	if item := w.tray.item(shell.TrayPlayMode); item.Label != l10n.ActionShuffle() || !w.playback.Shuffle().Peek() {
+		t.Errorf("shuffle mode %+v", item)
 	}
-	if r := w.tray.item(shell.TrayRepeat); !r.Checked || r.Label != l10n.MiniRepeatOne() {
-		t.Errorf("repeat one shown %+v", r)
+	shell.RunTray(w.app, shell.TrayPlayMode)
+	w.step(0)
+	if item := w.tray.item(shell.TrayPlayMode); item.Label != l10n.MiniRepeatOn() || w.playback.Shuffle().Peek() || w.playback.Repeat().Peek() != playback.RepeatAll {
+		t.Errorf("list mode %+v", item)
 	}
 }
 
-// Turning keep-running off takes the tray away, and on brings it back; a
+// The tray stays for its controls even when closing the window quits; a
 // language chosen relabels it.
-func TestTheTrayFollowsKeepRunningAndTheLanguage(t *testing.T) {
+func TestTheTrayStaysAndFollowsTheLanguage(t *testing.T) {
 	w := open(t)
 	w.step(0)
 	w.settings.Set(settings.KeepRunning, false)
 	w.step(0)
-	if w.tray.shown || w.tray.hidden != 1 {
+	if !w.tray.shown || w.tray.hidden != 0 {
 		t.Fatalf("tray shown %v hidden %d after keep-running went off", w.tray.shown, w.tray.hidden)
-	}
-	w.settings.Set(settings.KeepRunning, true)
-	w.step(0)
-	if !w.tray.shown {
-		t.Fatal("tray not back")
 	}
 	w.settings.SetLang("en")
 	w.step(0)
@@ -128,5 +129,39 @@ func TestTheTrayTipIsCut(t *testing.T) {
 	}
 	if got := shell.TrayTip(nil, 64); got != l10n.AppName {
 		t.Errorf("tip %q with nothing", got)
+	}
+}
+
+// The tray menu can show or hide the desktop lyrics.
+func TestTheTrayTogglesDesktopLyrics(t *testing.T) {
+	w := open(t)
+	w.step(0)
+	if w.tray.item(shell.TrayDesktopLyric).Checked {
+		t.Fatal("desktop lyrics checked while off")
+	}
+	shell.RunTray(w.app, shell.TrayDesktopLyric)
+	w.step(0)
+	if !w.settings.On(settings.DesktopLyric) || !w.tray.item(shell.TrayDesktopLyric).Checked {
+		t.Error("desktop lyrics not turned on")
+	}
+	shell.RunTray(w.app, shell.TrayDesktopLyric)
+	w.step(0)
+	if w.settings.On(settings.DesktopLyric) || w.tray.item(shell.TrayDesktopLyric).Checked {
+		t.Error("desktop lyrics not turned off")
+	}
+}
+
+// A long name in the menu header is cut to the menu width and scrolls.
+func TestTheTrayMarqueeScrollsLongNames(t *testing.T) {
+	long := &model.Track{Title: strings.Repeat("abcd", 10), Artists: []model.ArtistRef{{Name: "A"}}}
+	first := shell.TrayMarquee(long, 20, 0)
+	if got := []rune(first); len(got) != 20 || got[0] != '…' || got[19] != '…' {
+		t.Fatalf("marquee %q", first)
+	}
+	if next := shell.TrayMarquee(long, 20, 1); next == first {
+		t.Errorf("marquee did not move: %q", next)
+	}
+	if got := shell.TrayMarquee(&model.Track{Title: "短歌"}, 20, 0); got != "短歌" {
+		t.Errorf("short title %q", got)
 	}
 }

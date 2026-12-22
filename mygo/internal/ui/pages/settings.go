@@ -19,7 +19,6 @@ const (
 	tabGeneral settingsTab = iota
 	tabShortcuts
 	tabPlugins
-	tabMCP
 	tabAbout
 )
 
@@ -33,7 +32,6 @@ func (p *Pages) settings() {
 		{tabGeneral, "gear", l10n.SettingsGeneral()},
 		{tabShortcuts, "keyboard", l10n.SettingsShortcuts()},
 		{tabPlugins, "plugin", l10n.SettingsPlugins()},
-		{tabMCP, "mcp", "MCP"},
 		{tabAbout, "info", l10n.SettingsAbout()},
 	}
 	place := p.scrolls.at("settings")
@@ -88,8 +86,6 @@ func (p *Pages) settings() {
 							p.generalTab()
 						case tabShortcuts:
 							p.shortcutsTab()
-						case tabMCP:
-							p.mcpTab()
 						case tabAbout:
 							p.aboutTab()
 						}

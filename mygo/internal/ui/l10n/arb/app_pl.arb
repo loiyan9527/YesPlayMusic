@@ -329,7 +329,7 @@
   "officialLastfmDesc": "Zapisuj przesłuchane utwory w Last.fm",
   "officialListenbrainzDesc": "Wysyłaj scrobble do ListenBrainz lub własnego serwera",
   "officialDiscordDesc": "Pokazuj słuchany utwór na Discord",
-  "officialWebdavDesc": "Odtwarzaj muzykę z serwerów WebDAV takich jak NAS, Nextcloud czy OpenList",
+  "official123panDesc": "Odtwarzaj muzykę z 123pan WebDAV z tagami, okładkami i tekstami",
 
   "capSuggest": "Podpowiedzi",
   "capLyrics": "Teksty",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "Diagnostyka",
   "pluginDiagnosticsEmpty": "Brak wpisów diagnostycznych",
   "pluginDiagnosticsEmptySub": "Wyjście konsoli, zdarzenia cyklu życia i wyniki wywołań z tej sesji pojawią się tutaj",
-  "explicitContent": "Treści dla dorosłych"
+  "explicitContent": "Treści dla dorosłych",
+  "settingsDesktopLyric": "Teksty na pulpicie",
+  "@settingsDesktopLyric": {"description": "Ustawienie: pokazuj bieżący wers w małym oknie zawsze na wierzchu"},
+  "settingsDesktopLyricHint": "Pokazuj bieżący wers w małym oknie nad innymi aplikacjami",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Brak tekstu",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Znajdź odtwarzany utwór",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

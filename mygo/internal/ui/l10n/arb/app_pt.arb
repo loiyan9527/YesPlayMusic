@@ -329,7 +329,7 @@
   "officialLastfmDesc": "Registre o que você ouve no Last.fm",
   "officialListenbrainzDesc": "Faça scrobble para o ListenBrainz ou servidor próprio",
   "officialDiscordDesc": "Mostre o que você está ouvindo no Discord",
-  "officialWebdavDesc": "Reproduza músicas de servidores WebDAV como NAS, Nextcloud ou OpenList",
+  "official123panDesc": "Reproduza músicas do 123pan WebDAV com tags, capas e letras",
 
   "capSuggest": "Sugestões",
   "capLyrics": "Letras",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "Diagnóstico",
   "pluginDiagnosticsEmpty": "Nenhum registro de diagnóstico",
   "pluginDiagnosticsEmptySub": "Saídas do console, eventos de ciclo de vida e resultados de chamadas desta sessão aparecerão aqui",
-  "explicitContent": "Conteúdo explícito"
+  "explicitContent": "Conteúdo explícito",
+  "settingsDesktopLyric": "Letras na área de trabalho",
+  "@settingsDesktopLyric": {"description": "Configuração: mostrar a linha atual em uma janela pequena sempre no topo"},
+  "settingsDesktopLyricHint": "Mostrar a linha atual em uma janela pequena que fica acima das outras",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Sem letra",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Localizar a música em reprodução",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

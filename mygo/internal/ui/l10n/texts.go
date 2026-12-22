@@ -307,7 +307,7 @@ func OfficialEmbyDesc() string                { return t("officialEmbyDesc") }
 func OfficialLastfmDesc() string              { return t("officialLastfmDesc") }
 func OfficialListenbrainzDesc() string        { return t("officialListenbrainzDesc") }
 func OfficialDiscordDesc() string             { return t("officialDiscordDesc") }
-func OfficialWebdavDesc() string              { return t("officialWebdavDesc") }
+func Official123panDesc() string              { return t("official123panDesc") }
 func ActionSave() string                      { return t("actionSave") }
 func ActionSaving() string                    { return t("actionSaving") }
 func ActionSync() string                      { return t("actionSync") }

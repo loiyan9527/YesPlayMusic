@@ -31,9 +31,7 @@ func (n *Page) bar() {
 	).Children(func() {
 		widget.Segment(button, 24, n.Navigation.CloseNowPlaying, fixed("chevron-down", l10n.ActionCollapse(), theme.White))
 		n.progress()
-		widget.Segment(button, 24, pb.ToggleShuffle, func() widget.SegmentState {
-			return widget.ShuffleState(pb, theme.Accent, theme.White)
-		})
+		widget.PlayModeSegment(button, 24, pb, theme.Accent, theme.White)
 		look := button
 		look.Rest, look.Hover, look.DotTop = black(0), black(0.12), 0
 		ui.Row().Style(
@@ -42,9 +40,6 @@ func (n *Page) bar() {
 			widget.Segment(look, 28, pb.Previous, fixed("previous", l10n.ActionPrevious(), theme.Ground))
 			widget.Segment(look, 36, pb.Toggle, func() widget.SegmentState { return widget.PlayState(pb, theme.Ground) })
 			widget.Segment(look, 28, pb.Next, fixed("next", l10n.ActionNext(), theme.Ground))
-		})
-		widget.Segment(button, 24, pb.CycleRepeat, func() widget.SegmentState {
-			return widget.RepeatState(pb, theme.Accent, theme.White)
 		})
 		ui.Show(func() bool { return pb.Current().Get().FromPlugin() }, n.heart)
 		widget.Volume(pb, widget.VolumeLook{

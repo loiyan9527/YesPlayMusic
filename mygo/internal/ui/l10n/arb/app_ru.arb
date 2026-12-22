@@ -327,7 +327,7 @@
   "officialLastfmDesc": "Скробблинг прослушанного в Last.fm",
   "officialListenbrainzDesc": "Скробблинг в ListenBrainz или на свой сервер",
   "officialDiscordDesc": "Показывает в Discord, что вы слушаете",
-  "officialWebdavDesc": "Музыка с WebDAV-серверов: NAS, Nextcloud, OpenList и др.",
+  "official123panDesc": "Воспроизведение музыки с 123pan WebDAV с тегами, обложками и текстами песен",
 
   "capSuggest": "Подсказки",
   "capLyrics": "Тексты",
@@ -666,5 +666,13 @@
   "pluginDiagnostics": "Диагностика",
   "pluginDiagnosticsEmpty": "Диагностики пока нет",
   "pluginDiagnosticsEmptySub": "Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь",
-  "explicitContent": "Контент для взрослых"
+  "explicitContent": "Контент для взрослых",
+  "settingsDesktopLyric": "Текст песни на рабочем столе",
+  "@settingsDesktopLyric": {"description": "Настройка: показывать текущую строку в небольшом окне поверх всех окон"},
+  "settingsDesktopLyricHint": "Показывать текущую строку в небольшом окне поверх других приложений",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Нет текста песни",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Найти воспроизводимую песню",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

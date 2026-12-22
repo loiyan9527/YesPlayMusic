@@ -604,8 +604,8 @@
   "@officialListenbrainzDesc": { "description": "Description of the official ListenBrainz plugin" },
   "officialDiscordDesc": "在 Discord 上显示正在听的歌",
   "@officialDiscordDesc": { "description": "Description of the official Discord plugin" },
-  "officialWebdavDesc": "播放 NAS、Nextcloud、OpenList 等 WebDAV 服务器上的音乐",
-  "@officialWebdavDesc": { "description": "Description of the official WebDAV plugin" },
+  "official123panDesc": "播放 123 云盘 WebDAV 上的音乐，支持标签、封面和歌词",
+  "@official123panDesc": { "description": "Description of the official WebDAV plugin" },
 
   "capSuggest": "搜索建议",
   "capLyrics": "歌词",
@@ -1590,5 +1590,13 @@
   "pluginDiagnosticsEmptySub": "本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里",
   "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"},
   "explicitContent": "露骨内容",
-  "@explicitContent": { "description": "Accessible label and tooltip for the explicit content rating badge" }
+  "@explicitContent": { "description": "Accessible label and tooltip for the explicit content rating badge" },
+  "settingsDesktopLyric": "桌面歌词",
+  "@settingsDesktopLyric": {"description": "设置开关：在置顶小窗口显示当前歌词"},
+  "settingsDesktopLyricHint": "在始终置顶的小窗口显示当前歌词",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "暂无歌词",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "定位当前播放",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

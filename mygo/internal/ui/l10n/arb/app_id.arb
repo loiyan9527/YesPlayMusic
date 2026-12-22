@@ -329,7 +329,7 @@
   "officialLastfmDesc": "Catat lagu yang Anda dengarkan ke Last.fm",
   "officialListenbrainzDesc": "Scrobble ke ListenBrainz atau server mandiri",
   "officialDiscordDesc": "Tampilkan lagu yang sedang diputar di Discord",
-  "officialWebdavDesc": "Putar musik dari server WebDAV seperti NAS, Nextcloud, atau OpenList",
+  "official123panDesc": "Putar musik dari 123pan WebDAV dengan tag, sampul, dan lirik",
 
   "capSuggest": "Saran pencarian",
   "capLyrics": "Lirik",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "Diagnostik",
   "pluginDiagnosticsEmpty": "Belum ada catatan diagnostik",
   "pluginDiagnosticsEmptySub": "Output konsol, peristiwa siklus hidup, dan hasil panggilan dari sesi ini akan muncul di sini",
-  "explicitContent": "Konten eksplisit"
+  "explicitContent": "Konten eksplisit",
+  "settingsDesktopLyric": "Lirik desktop",
+  "@settingsDesktopLyric": {"description": "Pengaturan: tampilkan lirik saat ini di jendela kecil selalu di atas"},
+  "settingsDesktopLyricHint": "Tampilkan lirik saat ini di jendela kecil yang tetap di atas aplikasi lain",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Tidak ada lirik",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Temukan lagu yang diputar",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

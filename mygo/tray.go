@@ -19,6 +19,9 @@ import (
 // area, made as it first shows and removed as it hides.
 type systemTray struct {
 	tray *mygo.Tray
+	// popup is the custom menu shown on a right click, so a long song name
+	// can scroll while it is open.
+	popup *trayMenuPopup
 	// run does what an item asks; restore shows the window again.
 	run     func(shell.TrayAction)
 	restore func()
@@ -36,29 +39,19 @@ func (t *systemTray) Show(items []shell.TrayItem, tip string) {
 		}
 		t.tray = tray
 		// A left click on Windows, or a panel's activation on Linux, shows
-		// the window, as in Flutter; mygo opens the menu on a right click
-		// only, on Windows too.
+		// the window, as in Flutter.
 		tray.OnClick(t.restore)
+		t.popup = newTrayMenuPopup(tray, t.run)
+		tray.OnRightClick(func() { t.popup.Toggle() })
 	}
 	t.tray.SetToolTip(tip)
-	menu := make([]*mygo.MenuItem, len(items))
-	for i, it := range items {
-		if it.ID == shell.TraySeparator {
-			menu[i] = &mygo.MenuItem{Type: mygo.MenuItemSeparator}
-			continue
-		}
-		action := it.ID
-		item := &mygo.MenuItem{ID: string(action), Label: it.Label, Disabled: it.Disabled, Checked: it.Checked}
-		if action == shell.TrayShuffle || action == shell.TrayRepeat {
-			item.Type = mygo.MenuItemCheckbox
-		}
-		item.Click = func(*mygo.MenuItem, *mygo.Window) { t.run(action) }
-		menu[i] = item
-	}
-	t.tray.SetMenu(mygo.NewMenu(menu))
+	t.popup.SetItems(items)
 }
 
 func (t *systemTray) Hide() {
+	if t.popup != nil {
+		t.popup.Hide()
+	}
 	if t.tray != nil {
 		t.tray.Destroy()
 		t.tray = nil

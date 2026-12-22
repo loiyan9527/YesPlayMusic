@@ -329,7 +329,7 @@
   "officialLastfmDesc": "Ghi nhận lịch sử nghe nhạc lên Last.fm",
   "officialListenbrainzDesc": "Scrobble lên ListenBrainz hoặc máy chủ tự lưu trữ",
   "officialDiscordDesc": "Hiển thị bài bạn đang nghe trên Discord",
-  "officialWebdavDesc": "Phát nhạc từ máy chủ WebDAV như NAS, Nextcloud hoặc OpenList",
+  "official123panDesc": "Phát nhạc từ 123pan WebDAV kèm thẻ, ảnh bìa và lời bài hát",
 
   "capSuggest": "Gợi ý tìm kiếm",
   "capLyrics": "Lời bài hát",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "Chẩn đoán",
   "pluginDiagnosticsEmpty": "Chưa có bản ghi chẩn đoán",
   "pluginDiagnosticsEmptySub": "Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây",
-  "explicitContent": "Nội dung nhạy cảm"
+  "explicitContent": "Nội dung nhạy cảm",
+  "settingsDesktopLyric": "Lời bài hát trên máy tính",
+  "@settingsDesktopLyric": {"description": "Cài đặt: hiển thị câu hát hiện tại trong cửa sổ nhỏ luôn ở trên"},
+  "settingsDesktopLyricHint": "Hiển thị câu hát hiện tại trong cửa sổ nhỏ luôn nổi trên các ứng dụng khác",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Không có lời bài hát",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Tìm bài đang phát",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

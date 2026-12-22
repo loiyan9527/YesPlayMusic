@@ -327,7 +327,7 @@
   "officialLastfmDesc": "再生した曲を Last.fm に記録",
   "officialListenbrainzDesc": "再生した曲を ListenBrainz やセルフホストに記録",
   "officialDiscordDesc": "聴いている曲を Discord に表示",
-  "officialWebdavDesc": "NAS、Nextcloud、OpenList などの WebDAV サーバーの音楽を再生",
+  "official123panDesc": "123pan WebDAV の音楽をタグ・カバー・歌詞付きで再生",
 
   "capSuggest": "検索候補",
   "capLyrics": "歌詞",
@@ -666,5 +666,13 @@
   "pluginDiagnostics": "診断ログ",
   "pluginDiagnosticsEmpty": "診断記録はまだありません",
   "pluginDiagnosticsEmptySub": "このアプリセッションのコンソール出力、ライフサイクルイベント、呼び出し結果がここに表示されます",
-  "explicitContent": "露骨な表現を含むコンテンツ"
+  "explicitContent": "露骨な表現を含むコンテンツ",
+  "settingsDesktopLyric": "デスクトップ歌詞",
+  "@settingsDesktopLyric": {"description": "設定: 現在の歌詞を常に前面の小さなウィンドウで表示"},
+  "settingsDesktopLyricHint": "現在の歌詞を他のアプリの上に表示する小さなウィンドウで表示",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "歌詞はありません",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "再生中の曲を探す",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

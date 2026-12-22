@@ -234,11 +234,15 @@ func (p *Pages) albumTracks(a *model.Album) {
 	scroll := p.scrolls.at("detail/album/" + a.ID + "/tracks")
 	opening := ui.Untrack(scroll.Y) <= 0
 	ui.Current().Post(func() { opening = false })
+	var locate func() bool
 
 	ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill), s.MarginLeft(64), s.PaddingTop(96)).Children(func() {
 		ui.Row().Style(s.Height(28), s.Align(s.Center), s.Justify(s.SpaceBetween), s.NoShrink(true)).Children(func() {
 			ui.Text(l10n.AlbumTracks()).Style(theme.Text(20, 700, theme.Semi), s.TextColor(theme.Ink))
-			ui.Text(l10n.AlbumLength(len(a.Tracks), minutes)).Style(theme.Text(13, 600, theme.Body), s.TextColor(detailFaint))
+			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
+				widget.IconButtonUnless(func() bool { return locate == nil || !locate() }, 0.4, "locate", l10n.ActionLocateCurrent(), 28, func() { locate() })
+				ui.Text(l10n.AlbumLength(len(a.Tracks), minutes)).Style(theme.Text(13, 600, theme.Body), s.TextColor(detailFaint))
+			})
 		})
 		ui.Box().Style(s.Height(1), s.Width(s.Fill), s.MarginTop(12), s.Background(theme.Line), s.NoShrink(true))
 		ui.Box().Style(s.Grow(1), s.MinHeight(0), s.Width(s.Fill)).Children(func() {
@@ -263,6 +267,18 @@ func (p *Pages) albumTracks(a *model.Album) {
 			}).EstimatedRowHeight(48).Label(l10n.AlbumTracks())
 			list.TrackScroll(scroll).Scrollbars(false)
 			list.Style(s.Size(s.Fill), s.PaddingTop(12))
+			locate = func() bool {
+				current := p.Playback.Current().Peek()
+				if current == nil {
+					return false
+				}
+				i := slices.IndexFunc(a.Tracks, func(t *model.Track) bool { return t != nil && t.Key() == current.Key() })
+				if i < 0 {
+					return false
+				}
+				list.ScrollTo(i, s.Center)
+				return true
+			}
 			trackFade(scroll)
 		})
 	})

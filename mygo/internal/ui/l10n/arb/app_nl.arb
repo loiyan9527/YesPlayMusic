@@ -329,7 +329,7 @@
   "officialLastfmDesc": "Scrobble wat je luistert naar Last.fm",
   "officialListenbrainzDesc": "Scrobble naar ListenBrainz of een eigen server",
   "officialDiscordDesc": "Laat op Discord zien wat je luistert",
-  "officialWebdavDesc": "Speel muziek af van WebDAV-servers zoals een NAS, Nextcloud of OpenList",
+  "official123panDesc": "Muziek van 123pan WebDAV afspelen met tags, hoezen en songteksten",
 
   "capSuggest": "Suggesties",
   "capLyrics": "Songteksten",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "Diagnostiek",
   "pluginDiagnosticsEmpty": "Nog geen diagnostische gegevens",
   "pluginDiagnosticsEmptySub": "Console-uitvoer, levenscyclusgebeurtenissen en aanroepresultaten van deze sessie verschijnen hier",
-  "explicitContent": "Expliciete inhoud"
+  "explicitContent": "Expliciete inhoud",
+  "settingsDesktopLyric": "Lyrics op bureaublad",
+  "@settingsDesktopLyric": {"description": "Instelling: huidige regel tonen in een klein venster dat altijd bovenaan staat"},
+  "settingsDesktopLyricHint": "Huidige regel tonen in een klein venster boven andere apps",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "Geen lyrics",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "Huidig nummer zoeken",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

@@ -1,13 +1,11 @@
 package shell_test
 
 import (
-	"fmt"
 	"image"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -135,18 +133,6 @@ func TestWhyAPluginIsBrokenIsTranslated(t *testing.T) {
 	w.step(300 * time.Millisecond)
 	if !w.HasText("src.one：缺少 name") {
 		t.Errorf("not in the language of the app: %q", w.Texts())
-	}
-}
-
-// A port in use is told in the language of the app.
-func TestAPortInUseIsTranslated(t *testing.T) {
-	w := openMCP(t)
-	w.click("启用本地 MCP 服务")
-	w.mcp.err = fmt.Errorf("listen tcp 127.0.0.1:18888: bind: %w", os.NewSyscallError("bind", syscall.EADDRINUSE))
-	w.mcp.svc.Changed()
-	w.step(0)
-	if w.HasText("listen tcp") || !w.HasText("端口 18888 启动失败：") {
-		t.Errorf("shows %q", w.Texts())
 	}
 }
 
@@ -299,7 +285,7 @@ func TestASettingsTabBeginsAtItsTop(t *testing.T) {
 	w.click("通用")
 	w.Scroll(ui.Point{X: 700, Y: 400}, 0, 900)
 	w.step(time.Second)
-	w.click("MCP")
+	w.click("插件")
 	w.click("通用")
 	if r, ok := w.shown("主题色"); !ok || r.Y < 100 {
 		t.Errorf("the tab begins at %v", r)

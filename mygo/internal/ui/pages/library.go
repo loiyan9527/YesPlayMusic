@@ -298,14 +298,18 @@ func (l *Library) songs(source string) {
 	timeline := ui.NewMemoFunc(func() *songTimeline {
 		return newSongTimeline(l.myTracks(), l.songOrder.Get())
 	}, nil)
+	var locate func() bool
 	ui.Row().Style(s.Height(48), s.NoShrink(true), s.Padding(8, 40, 0), s.Align(s.Center), s.Justify(s.SpaceBetween)).
 		Children(func() {
 			ui.Row().Style(s.Gap(8)).Children(func() {
 				widget.PlayPill(func() { l.Playback.PlayInOrder(l.listed(timeline)) })
 				widget.SoftPill("shuffle", l10n.ActionShuffle(), func() { l.Playback.PlayShuffled(l.listed(timeline)) })
 			})
-			ui.Text(func() string { return l10n.LongDuration(timeline.Get().duration) }).
-				Style(theme.Text(13, 600, theme.Body), s.TextColor(theme.Faint))
+			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
+				widget.IconButtonUnless(func() bool { return locate == nil || !locate() }, 0.4, "locate", l10n.ActionLocateCurrent(), 28, func() { locate() })
+				ui.Text(func() string { return l10n.LongDuration(timeline.Get().duration) }).
+					Style(theme.Text(13, 600, theme.Body), s.TextColor(theme.Faint))
+			})
 		})
 	ui.DynamicOn(l.songOrder.Get, func(o songOrder) {
 		songList{
@@ -320,6 +324,7 @@ func (l *Library) songs(source string) {
 			menu: func(row ui.Element, t *model.Track) func() bool {
 				return l.contextMenu(row, func() menu { return l.trackMenu(t) })
 			},
+			setLocate: func(fn func() bool) { locate = fn },
 		}.view()
 	})
 }

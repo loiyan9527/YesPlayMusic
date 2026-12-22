@@ -92,9 +92,8 @@ func playerBar(app App, menu songMenu) {
 				ui.Show(func() bool { return !empty() }, func() {
 					nowSegment(app, menu)
 					progressSegment(pb, app.Lyrics, app.Settings)
-					shuffleSegment(pb)
+					widget.PlayModeSegment(button, 24, pb, theme.Accent, theme.Muted)
 					controlsSegment(pb)
-					repeatSegment(pb)
 					volumeSegment(pb)
 					queueSegment(app.Navigation)
 				})
@@ -237,18 +236,6 @@ func controlsSegment(pb *playback.Playback) {
 		widget.Segment(look, 24, pb.Previous, fixed("previous", l10n.ActionPrevious()))
 		widget.Segment(look, 28, pb.Toggle, func() widget.SegmentState { return widget.PlayState(pb, theme.Ink) })
 		widget.Segment(look, 24, pb.Next, fixed("next", l10n.ActionNext()))
-	})
-}
-
-func shuffleSegment(pb *playback.Playback) {
-	widget.Segment(button, 24, pb.ToggleShuffle, func() widget.SegmentState {
-		return widget.ShuffleState(pb, theme.Accent, theme.Muted)
-	})
-}
-
-func repeatSegment(pb *playback.Playback) {
-	widget.Segment(button, 24, pb.CycleRepeat, func() widget.SegmentState {
-		return widget.RepeatState(pb, theme.Accent, theme.Muted)
 	})
 }
 

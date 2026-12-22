@@ -327,7 +327,7 @@
   "officialLastfmDesc": "把聽過的歌記到 Last.fm",
   "officialListenbrainzDesc": "把聽過的歌記到 ListenBrainz 或自架服務",
   "officialDiscordDesc": "在 Discord 上顯示正在聽的歌",
-  "officialWebdavDesc": "播放 NAS、Nextcloud、OpenList 等 WebDAV 伺服器上的音樂",
+  "official123panDesc": "播放 123 雲盤 WebDAV 上的音樂，支援標籤、封面和歌詞",
 
   "capSuggest": "搜尋建議",
   "capLyrics": "歌詞",
@@ -666,5 +666,13 @@
   "pluginDiagnostics": "診斷日誌",
   "pluginDiagnosticsEmpty": "還沒有診斷記錄",
   "pluginDiagnosticsEmptySub": "本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡",
-  "explicitContent": "露骨內容"
+  "explicitContent": "露骨內容",
+  "settingsDesktopLyric": "桌面歌詞",
+  "@settingsDesktopLyric": {"description": "設定開關：在置頂小視窗顯示當前歌詞"},
+  "settingsDesktopLyricHint": "在永遠置頂的小視窗顯示當前歌詞",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "暫無歌詞",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "定位目前播放",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

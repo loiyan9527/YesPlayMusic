@@ -191,6 +191,23 @@ func (p *Playback) Staying() func() bool {
 	return func() bool { return p.left == left }
 }
 
+// SetShuffle turns shuffling on or off.
+func (p *Playback) SetShuffle(on bool) {
+	if p.shuffle.Peek() != on {
+		p.ToggleShuffle()
+	}
+}
+
+// SetRepeat chooses what repeats.
+func (p *Playback) SetRepeat(r Repeat) {
+	if p.repeat.Peek() == r {
+		return
+	}
+	p.repeat.Set(r)
+	p.arm()
+	p.savePlace()
+}
+
 // ToggleShuffle mixes the songs up next, or brings back their order.
 func (p *Playback) ToggleShuffle() {
 	on := !p.shuffle.Peek()

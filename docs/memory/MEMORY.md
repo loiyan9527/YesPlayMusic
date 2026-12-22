@@ -22,6 +22,7 @@
 - AI 行为统一由根目录 `AGENTS.md` / `AGENTS.zh-CN.md` 规范，两份必须同步。
 - AI 产出的人工可读文档统一放在根目录 `docs/` 下，按功能分目录：`plans/`、`tasks/`、`prototypes/`、`research/`、`decisions/`；文件名 `YYYY-MM-DD-<short-topic>.md`。这些目录已创建并带 `.gitkeep`。
 - 不在根目录或源码目录散落 AI 规划类 Markdown。
+- 未经用户明确授权，不得自行创建提交或推送；迭代期间改动保留在工作区，等用户授权后再提交。
 - 所有 AI 工具统一使用 `docs/memory/` 作为记忆目录；根目录 `.workbuddy-ai/` 是指向 `docs/` 的目录联接，使平台工具仍可通过 `.workbuddy-ai/memory/` 访问同一份记忆，不作为人工文档目录。
 
 ## 插件目录整理（2026-12-21）

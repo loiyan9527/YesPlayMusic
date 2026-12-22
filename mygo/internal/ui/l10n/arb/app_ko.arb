@@ -327,7 +327,7 @@
   "officialLastfmDesc": "들은 곡을 Last.fm에 기록",
   "officialListenbrainzDesc": "들은 곡을 ListenBrainz나 자체 호스팅 서버에 기록",
   "officialDiscordDesc": "듣고 있는 곡을 Discord에 표시",
-  "officialWebdavDesc": "NAS, Nextcloud, OpenList 등 WebDAV 서버의 음악 재생",
+  "official123panDesc": "태그, 커버, 가사를 지원하는 123pan WebDAV 음악 재생",
 
   "capSuggest": "검색 제안",
   "capLyrics": "가사",
@@ -666,5 +666,13 @@
   "pluginDiagnostics": "진단 로그",
   "pluginDiagnosticsEmpty": "아직 진단 기록이 없습니다",
   "pluginDiagnosticsEmptySub": "이 앱 세션의 콘솔 출력, 수명 주기 이벤트, 호출 결과가 여기에 표시됩니다",
-  "explicitContent": "노골적인 콘텐츠"
+  "explicitContent": "노골적인 콘텐츠",
+  "settingsDesktopLyric": "데스크톱 가사",
+  "@settingsDesktopLyric": {"description": "설정: 현재 가사를 항상 위에 있는 작은 창에 표시"},
+  "settingsDesktopLyricHint": "현재 가사를 다른 앱 위에 작은 창으로 표시",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "가사 없음",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "재생 중인 곡 찾기",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }

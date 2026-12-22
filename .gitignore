@@ -58,3 +58,9 @@ app.*.map.json
 .workbuddy-ai/
 
 docs/debug-log/
+
+# Runtime dependency copied for local development
+mygo/libmpv-2.dll
+
+# mygo dev build artifacts
+mygo/.mygo/

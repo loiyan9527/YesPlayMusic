@@ -39,6 +39,7 @@ type Prefs struct {
 	HomeLayout         map[string][]string `json:"homeLayout,omitempty"`
 	LyricsProvider     string              `json:"lyricsProvider,omitempty"`
 	MiniLyric          bool                `json:"miniLyric,omitempty"`
+	DesktopLyric       bool                `json:"desktopLyric,omitempty"`
 	ShowLibraryFolders bool                `json:"showLibraryFolders,omitempty"`
 	LyricFont          string              `json:"lyricFont,omitempty"`
 	LyricDisplay       model.LyricDisplay  `json:"lyricDisplay,omitempty"`

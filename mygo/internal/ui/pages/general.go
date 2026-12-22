@@ -236,6 +236,10 @@ func (p *Pages) lyricsChoices() {
 		widget.Toggle(l10n.SettingsMiniLyric(), func() bool { return set.On(settings.MiniLyric) }, func(v bool) { set.Set(settings.MiniLyric, v) })
 	})
 	settingsRule()
+	settingsRow(68, l10n.SettingsDesktopLyric(), l10n.SettingsDesktopLyricHint(), nil, func() {
+		widget.Toggle(l10n.SettingsDesktopLyric(), func() bool { return set.On(settings.DesktopLyric) }, func(v bool) { set.Set(settings.DesktopLyric, v) })
+	})
+	settingsRule()
 	settingsRow(64, l10n.SettingsLyricFont(), "", nil, func() {
 		pick(l10n.SettingsLyricFont(), func() string { return lyricFontName(set.LyricFont()) }, func() []widget.Option {
 			var items []widget.Option

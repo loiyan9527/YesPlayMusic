@@ -85,6 +85,10 @@ func LyricFontWide() string                   { return t("lyricFontWide") }
 func LyricFontStandard() string               { return t("lyricFontStandard") }
 func LyricFontPreview() string                { return t("lyricFontPreview") }
 func SettingsMiniLyric() string               { return t("settingsMiniLyric") }
+func SettingsDesktopLyric() string            { return t("settingsDesktopLyric") }
+func SettingsDesktopLyricHint() string        { return t("settingsDesktopLyricHint") }
+func DesktopLyricNoLyrics() string            { return t("desktopLyricNoLyrics") }
+func ActionLocateCurrent() string             { return t("actionLocateCurrent") }
 func SettingsKeepRunning() string             { return t("settingsKeepRunning") }
 func SettingsTrackChangeNotification() string { return t("settingsTrackChangeNotification") }
 func TrayShowWindow() string                  { return t("trayShowWindow") }

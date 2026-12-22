@@ -19,15 +19,16 @@ import (
 
 // songList is the list of songs with the timeline beside it.
 type songList struct {
-	timeline *ui.Memo[*songTimeline]
-	playback *playback.Playback
-	artwork  *artwork.Artwork
-	scroll   *ui.ScrollState
-	play     func(index int)
-	links    links.Links
-	liked    func(t *model.Track) bool
-	like     func(t *model.Track)
-	menu     func(row ui.Element, t *model.Track) (held func() bool) // gives a row its menu
+	timeline  *ui.Memo[*songTimeline]
+	playback  *playback.Playback
+	artwork   *artwork.Artwork
+	scroll    *ui.ScrollState
+	play      func(index int)
+	links     links.Links
+	liked     func(t *model.Track) bool
+	like      func(t *model.Track)
+	menu      func(row ui.Element, t *model.Track) (held func() bool) // gives a row its menu
+	setLocate func(func() bool)                                       // gives the header a way to reach the list
 }
 
 func (l songList) view() {
@@ -66,6 +67,20 @@ func (l songList) view() {
 		list.Style(
 			s.Size(s.Fill), s.PaddingTop(songsTop), s.PaddingLeft(32), s.PaddingRight(122),
 		)
+		if l.setLocate != nil {
+			l.setLocate(func() bool {
+				current := l.playback.Current().Peek()
+				if current == nil {
+					return false
+				}
+				i := slices.IndexFunc(rows.Get(), func(r songRow) bool { return r.track != nil && r.track.Key() == current.Key() })
+				if i < 0 {
+					return false
+				}
+				list.ScrollTo(i, s.Center)
+				return true
+			})
+		}
 		edgeFade(l.scroll)
 		yearScrubber(l.timeline, l.scroll)
 	})

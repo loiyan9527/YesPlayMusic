@@ -135,6 +135,7 @@ const (
 	DynamicIsland
 	DockArt
 	ShowLibraryFolders
+	DesktopLyric
 )
 
 func (t Toggle) field(p *platform.Prefs) **bool {
@@ -157,6 +158,8 @@ func (s *Settings) On(t Toggle) bool {
 		switch t {
 		case MiniLyric:
 			return p.MiniLyric
+		case DesktopLyric:
+			return p.DesktopLyric
 		case ShowLibraryFolders:
 			return p.ShowLibraryFolders
 		}
@@ -171,6 +174,8 @@ func (s *Settings) Set(t Toggle, on bool) {
 		switch t {
 		case MiniLyric:
 			p.MiniLyric = on
+		case DesktopLyric:
+			p.DesktopLyric = on
 		case ShowLibraryFolders:
 			p.ShowLibraryFolders = on
 		default:

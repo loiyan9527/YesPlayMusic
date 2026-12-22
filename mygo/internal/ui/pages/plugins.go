@@ -33,7 +33,7 @@ func officialPlugins() []official {
 		{"yesplaymusic.plex", "Plex", "github.com/qier222/ypm-plugin-plex", l10n.OfficialPlexDesc()},
 		{"yesplaymusic.subsonic", "Subsonic", "github.com/qier222/ypm-plugin-subsonic", l10n.OfficialSubsonicDesc()},
 		{"yesplaymusic.emby", "Emby", "github.com/qier222/ypm-plugin-emby", l10n.OfficialEmbyDesc()},
-		{"yesplaymusic.webdav", "WebDAV", "github.com/qier222/ypm-plugin-webdav", l10n.OfficialWebdavDesc()},
+		{"yesplaymusic.123pan", "123pan WebDAV", "github.com/loiyan9527/ypm-plugin-webdav", l10n.Official123panDesc()},
 		{"yesplaymusic.lastfm", "Last.fm", "github.com/qier222/ypm-plugin-lastfm", l10n.OfficialLastfmDesc()},
 		{"yesplaymusic.listenbrainz", "ListenBrainz", "github.com/qier222/ypm-plugin-listenbrainz", l10n.OfficialListenbrainzDesc()},
 		{"yesplaymusic.discord", "Discord", "github.com/qier222/ypm-plugin-discord", l10n.OfficialDiscordDesc()},

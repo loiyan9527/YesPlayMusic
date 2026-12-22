@@ -329,7 +329,7 @@
   "officialLastfmDesc": "บันทึกเพลงที่ฟังไปยัง Last.fm",
   "officialListenbrainzDesc": "ส่งข้อมูลการฟังไปยัง ListenBrainz หรือเซิร์ฟเวอร์ที่โฮสต์เอง",
   "officialDiscordDesc": "แสดงเพลงที่กำลังฟังบน Discord",
-  "officialWebdavDesc": "เล่นเพลงจากเซิร์ฟเวอร์ WebDAV เช่น NAS, Nextcloud หรือ OpenList",
+  "official123panDesc": "เล่นเพลงจาก 123pan WebDAV พร้อมแท็ก ปก และเนื้อเพลง",
 
   "capSuggest": "คำแนะนำการค้นหา",
   "capLyrics": "เนื้อเพลง",
@@ -678,5 +678,13 @@
   "pluginDiagnostics": "บันทึกการวินิจฉัย",
   "pluginDiagnosticsEmpty": "ยังไม่มีบันทึกการวินิจฉัย",
   "pluginDiagnosticsEmptySub": "ข้อความคอนโซล เหตุการณ์วงจรชีวิต และผลลัพธ์การเรียกใช้งานในเซสชันนี้จะแสดงที่นี่",
-  "explicitContent": "เนื้อหาโจ่งแจ้ง"
+  "explicitContent": "เนื้อหาโจ่งแจ้ง",
+  "settingsDesktopLyric": "เนื้อเพลงบนเดสก์ท็อป",
+  "@settingsDesktopLyric": {"description": "การตั้งค่า: แสดงเนื้อเพลงปัจจุบันในหน้าต่างเล็กที่อยู่ด้านบนเสมอ"},
+  "settingsDesktopLyricHint": "แสดงเนื้อเพลงปัจจุบันในหน้าต่างเล็กที่อยู่เหนือแอปอื่น",
+  "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
+  "desktopLyricNoLyrics": "ไม่มีเนื้อเพลง",
+  "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "actionLocateCurrent": "ค้นหาเพลงที่กำลังเล่น",
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
 }
