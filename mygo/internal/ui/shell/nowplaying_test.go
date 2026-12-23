@@ -344,26 +344,42 @@ func TestSongWithoutLyrics(t *testing.T) {
 
 func TestRepeatAndShuffleInBothBars(t *testing.T) {
 	w := playing(t)
-	press := func(now, next string) {
+	modeButton := func(label string) ui.Point {
 		t.Helper()
-		if err := w.Click(now); err != nil {
-			t.Fatal(err)
+		for _, a := range w.AccessAll() {
+			if a.Name == label && !a.Offscreen && a.Bounds.W < 80 && a.Bounds.H >= 60 {
+				return ui.Point{X: a.Bounds.X + a.Bounds.W/2, Y: a.Bounds.Y + a.Bounds.H/2}
+			}
 		}
+		t.Fatalf("no mode button labeled %q", label)
+		return ui.Point{}
+	}
+	menuItem := func(label string) ui.Point {
+		t.Helper()
+		for _, a := range w.AccessAll() {
+			if a.Name == label && !a.Offscreen && a.Bounds.W > 200 && a.Bounds.H <= 40 {
+				return ui.Point{X: a.Bounds.X + a.Bounds.W/2, Y: a.Bounds.Y + a.Bounds.H/2}
+			}
+		}
+		t.Fatalf("the mode menu has no %q", label)
+		return ui.Point{}
+	}
+	selectMode := func(current, next string) {
+		t.Helper()
+		w.ClickAt(modeButton(current))
 		w.step(300 * time.Millisecond)
-		if _, ok := w.shown(next); !ok {
-			t.Errorf("after %q there is no %q", now, next)
-		}
+		w.ClickAt(menuItem(next))
+		w.step(300 * time.Millisecond)
+		modeButton(next)
 	}
 	for i := range 2 {
 		if i == 1 {
 			w.ClickAt(w.middle("打开正在播放"))
 			w.step(time.Second)
 		}
-		press("列表循环", "单曲循环")
-		press("单曲循环", "不循环")
-		press("不循环", "列表循环")
-		press("随机播放", "随机播放：开")
-		press("随机播放：开", "随机播放")
+		selectMode("列表循环", "单曲循环")
+		selectMode("单曲循环", "随机播放")
+		selectMode("随机播放", "列表循环")
 	}
 }
 
@@ -518,8 +534,8 @@ func TestTheLikedHeartIsRedUnderThePointer(t *testing.T) {
 	}
 }
 
-// Shuffle and repeat of Now Playing look the same on, in the theme's color with
-// a dot, and off, in white without one. Repeating one song is on too.
+// The three playback modes of Now Playing look the same: in the theme's color
+// with a dot.
 func TestShuffleAndRepeatLookAlike(t *testing.T) {
 	w := playing(t)
 	w.ClickAt(w.middle("打开正在播放"))
@@ -529,9 +545,16 @@ func TestShuffleAndRepeatLookAlike(t *testing.T) {
 		t.Helper()
 		w.MoveTo(ui.Point{X: 5, Y: 5})
 		w.wait(600 * time.Millisecond)
-		r, ok := w.shown(label)
+		var r ui.Rect
+		ok := false
+		for _, a := range w.AccessAll() {
+			if a.Name == label && !a.Offscreen && a.Bounds.W < 80 && a.Bounds.H >= 60 {
+				r, ok = a.Bounds, true
+				break
+			}
+		}
 		if !ok {
-			t.Fatalf("no %q", label)
+			t.Fatalf("no mode button %q", label)
 		}
 		img := w.Image()
 		scale := float32(img.Bounds().Dy()) / height
@@ -549,11 +572,25 @@ func TestShuffleAndRepeatLookAlike(t *testing.T) {
 		mid := r.X + r.W/2
 		return brightest(mid-14, r.Y+r.H/2-14, 28, 28), brightest(mid-2, r.Y+54, 4, 4)
 	}
-	press := func(label string) {
+	modeButton := func(label string) ui.Point {
 		t.Helper()
-		if err := w.Click(label); err != nil {
-			t.Fatal(err)
+		for _, a := range w.AccessAll() {
+			if a.Name == label && !a.Offscreen && a.Bounds.W < 80 && a.Bounds.H >= 60 {
+				return ui.Point{X: a.Bounds.X + a.Bounds.W/2, Y: a.Bounds.Y + a.Bounds.H/2}
+			}
 		}
+		t.Fatalf("no mode button %q", label)
+		return ui.Point{}
+	}
+	menuItem := func(label string) ui.Point {
+		t.Helper()
+		for _, a := range w.AccessAll() {
+			if a.Name == label && !a.Offscreen && a.Bounds.W > 200 && a.Bounds.H <= 40 {
+				return ui.Point{X: a.Bounds.X + a.Bounds.W/2, Y: a.Bounds.Y + a.Bounds.H/2}
+			}
+		}
+		t.Fatalf("no menu item %q", label)
+		return ui.Point{}
 	}
 	near := func(a, b [3]uint32) bool {
 		for i := range a {
@@ -564,22 +601,24 @@ func TestShuffleAndRepeatLookAlike(t *testing.T) {
 		return true
 	}
 	accent := [3]uint32{0xd6, 0xb0, 0xfa} // lilac, the theme's unless another is picked
-	white := [3]uint32{255, 255, 255}
 
-	offIcon, offDot := look("随机播放")
-	press("随机播放")
-	onIcon, onDot := look("随机播放：开")
-	if !near(offIcon, white) || !near(onIcon, accent) || !near(onDot, accent) || near(offDot, onDot) {
-		t.Fatalf("shuffle is %v dot %v, then %v dot %v", offIcon, offDot, onIcon, onDot)
+	if icon, dot := look("列表循环"); !near(icon, accent) || !near(dot, accent) {
+		t.Errorf("list loop is %v with the dot %v, want accent %v", icon, dot, accent)
 	}
-	for _, c := range []struct {
-		label     string
-		icon, dot [3]uint32
-	}{{"列表循环", onIcon, onDot}, {"单曲循环", onIcon, onDot}, {"不循环", offIcon, offDot}} {
-		icon, dot := look(c.label)
-		if !near(icon, c.icon) || !near(dot, c.dot) {
-			t.Errorf("%s is %v with the dot %v, shuffle is %v and %v", c.label, icon, dot, c.icon, c.dot)
-		}
-		press(c.label)
+	// The three modes all share the same highlighted button; choosing the
+	// next one keeps it accent colored.
+	w.ClickAt(modeButton("列表循环"))
+	w.step(300 * time.Millisecond)
+	w.ClickAt(menuItem("单曲循环"))
+	w.step(300 * time.Millisecond)
+	if icon, dot := look("单曲循环"); !near(icon, accent) || !near(dot, accent) {
+		t.Errorf("single loop is %v with the dot %v, want accent %v", icon, dot, accent)
+	}
+	w.ClickAt(modeButton("单曲循环"))
+	w.step(300 * time.Millisecond)
+	w.ClickAt(menuItem("随机播放"))
+	w.step(300 * time.Millisecond)
+	if icon, dot := look("随机播放"); !near(icon, accent) || !near(dot, accent) {
+		t.Errorf("shuffle is %v with the dot %v, want accent %v", icon, dot, accent)
 	}
 }

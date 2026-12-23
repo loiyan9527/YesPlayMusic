@@ -13,10 +13,6 @@ import (
 	"github.com/qier222/YesPlayMusic/mygo/internal/player"
 )
 
-// restartAfter is how far into a song Previous goes back to its start rather
-// than to the song before.
-const restartAfter = 3 * time.Second
-
 // Engine plays files, as player.Player does.
 type Engine interface {
 	Load(f player.File, start time.Duration, paused bool)
@@ -224,15 +220,14 @@ func (p *Playback) Next() {
 	p.rest()
 }
 
-// Previous goes back to the start of the song, or to the one before when it
-// has just started.
+// Previous goes to the song before. At the first song it starts it over.
 func (p *Playback) Previous() {
 	if p.queue.empty() {
 		return
 	}
 	p.failures = 0
 	switch {
-	case p.queue.index > 0 && p.position.Peek() <= restartAfter:
+	case p.queue.index > 0:
 		p.start(p.queue.index-1, true)
 	case !p.loaded:
 		p.start(p.queue.index, false)

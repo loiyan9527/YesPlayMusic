@@ -235,16 +235,11 @@ func TestNextPlaysWhilePaused(t *testing.T) {
 	b.want("b", true, "paused true", "load b")
 }
 
-func TestPreviousRestartsLateInTheSong(t *testing.T) {
+func TestPreviousGoesToTheSongBefore(t *testing.T) {
 	b := playing(t, "ab", 1)
 	b.Toggle()
 	b.want("b", false, "paused true")
 	b.at(10 * time.Second)
-	b.Previous()
-	b.want("b", true, "seek 0s", "paused false")
-	if b.WentBack() {
-		t.Error("went back without another song")
-	}
 	b.Previous()
 	b.want("a", true, "load a")
 	if !b.WentBack() {
@@ -253,6 +248,7 @@ func TestPreviousRestartsLateInTheSong(t *testing.T) {
 	b.Previous()
 	b.want("a", true, "seek 0s", "paused false")
 	b.Next()
+	b.want("b", true, "load b")
 	if b.WentBack() {
 		t.Error("Next went back")
 	}

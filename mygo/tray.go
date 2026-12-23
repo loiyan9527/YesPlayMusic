@@ -114,7 +114,13 @@ func keepRunning(w *mygo.Window, prefs *settings.Settings, tray trayed) {
 	quitting := false
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { quitting = true })
 	w.OnClose(func(e *mygo.CloseEvent) {
-		if quitting || !prefs.On(settings.KeepRunning) {
+		if quitting {
+			return
+		}
+		if !prefs.On(settings.KeepRunning) {
+			// The other windows, such as the desktop lyrics, stay hidden
+			// and would keep the app running without a window.
+			mygo.App.Quit()
 			return
 		}
 		switch {

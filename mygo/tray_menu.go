@@ -62,6 +62,7 @@ func newTrayMenuPopup(tray *mygo.Tray, run func(shell.TrayAction)) *trayMenuPopu
 		DisableResize:     true,
 		DisableMinimize:   true,
 		DisableMaximize:   true,
+		DisableClose:      true,
 		DisableFullScreen: true,
 		Width:             trayMenuWidth,
 		Height:            240,
@@ -73,10 +74,6 @@ func newTrayMenuPopup(tray *mygo.Tray, run func(shell.TrayAction)) *trayMenuPopu
 		if time.Now().UnixNano() < p.ignoreBlur.Load() {
 			return
 		}
-		p.Hide()
-	})
-	p.window.OnClose(func(e *mygo.CloseEvent) {
-		e.PreventDefault()
 		p.Hide()
 	})
 	go func() {

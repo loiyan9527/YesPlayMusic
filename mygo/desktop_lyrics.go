@@ -22,6 +22,7 @@ type desktopLyrics struct {
 	settings *settings.Live
 	lyrics   *lyrics.Lyrics
 	playback *playback.Playback
+	quitting bool
 }
 
 // newDesktopLyrics makes the window hidden: it stays out of the way until
@@ -45,8 +46,12 @@ func newDesktopLyrics(set *settings.Live, words *lyrics.Lyrics, playing *playbac
 		Content:           ui.View(d.view),
 	})
 	// Closing the window turns the choice off, so the setting and the
-	// window never disagree.
+	// window never disagree. Quitting the app closes it without that.
+	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { d.quitting = true })
 	d.window.OnClose(func(e *mygo.CloseEvent) {
+		if d.quitting {
+			return
+		}
 		e.PreventDefault()
 		if d.settings.On(settings.DesktopLyric) {
 			d.settings.Set(settings.DesktopLyric, false)

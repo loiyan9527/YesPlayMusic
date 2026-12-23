@@ -235,12 +235,17 @@ func (p *Pages) albumTracks(a *model.Album) {
 	opening := ui.Untrack(scroll.Y) <= 0
 	ui.Current().Post(func() { opening = false })
 	var locate func() bool
+	canLocate := ui.NewSignal(false)
 
 	ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill), s.MarginLeft(64), s.PaddingTop(96)).Children(func() {
 		ui.Row().Style(s.Height(28), s.Align(s.Center), s.Justify(s.SpaceBetween), s.NoShrink(true)).Children(func() {
 			ui.Text(l10n.AlbumTracks()).Style(theme.Text(20, 700, theme.Semi), s.TextColor(theme.Ink))
 			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
-				widget.IconButtonUnless(func() bool { return locate == nil || !locate() }, 0.4, "locate", l10n.ActionLocateCurrent(), 28, func() { locate() })
+				widget.IconButtonUnless(func() bool { return !canLocate.Get() }, 0.4, "locate", l10n.ActionLocateCurrent(), 28, func() {
+					if locate != nil {
+						locate()
+					}
+				})
 				ui.Text(l10n.AlbumLength(len(a.Tracks), minutes)).Style(theme.Text(13, 600, theme.Body), s.TextColor(detailFaint))
 			})
 		})
@@ -279,6 +284,10 @@ func (p *Pages) albumTracks(a *model.Album) {
 				list.ScrollTo(i, s.Center)
 				return true
 			}
+			ui.WatchFunc(func() bool {
+				current := p.Playback.Current().Get()
+				return current != nil && slices.ContainsFunc(a.Tracks, func(t *model.Track) bool { return t != nil && t.Key() == current.Key() })
+			}, func(v, _ bool) { canLocate.Set(v) }, func(a, b bool) bool { return a == b })
 			trackFade(scroll)
 		})
 	})

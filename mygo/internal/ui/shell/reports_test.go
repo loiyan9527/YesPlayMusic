@@ -156,9 +156,9 @@ func TestListensReachThePlugins(t *testing.T) {
 	// The next song is another listen; skipped, it is none.
 	w.playback.Next()
 	w.listen(0, 20)
-	w.playback.Previous() // to its start: 20 seconds in
-	w.listen(0, 20)
-	w.playback.Next()
+	w.playback.Previous() // to the song before: it starts over
+	w.playback.Next()     // and back again, without hearing it
+	w.playback.Next()     // the third is skipped before it plays
 	w.settle()
 	w.wantTold(h, "in/now", fmt.Sprintf("%q", one), fmt.Sprintf("%q", two))
 

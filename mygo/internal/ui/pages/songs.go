@@ -28,7 +28,7 @@ type songList struct {
 	liked     func(t *model.Track) bool
 	like      func(t *model.Track)
 	menu      func(row ui.Element, t *model.Track) (held func() bool) // gives a row its menu
-	setLocate func(func() bool)                                       // gives the header a way to reach the list
+	setLocate func(can, locate func() bool)                           // gives the header a way to reach the list
 }
 
 func (l songList) view() {
@@ -68,7 +68,14 @@ func (l songList) view() {
 			s.Size(s.Fill), s.PaddingTop(songsTop), s.PaddingLeft(32), s.PaddingRight(122),
 		)
 		if l.setLocate != nil {
-			l.setLocate(func() bool {
+			can := func() bool {
+				cur := l.playback.Current().Get()
+				if cur == nil {
+					return false
+				}
+				return slices.ContainsFunc(rows.Get(), func(r songRow) bool { return r.track != nil && r.track.Key() == cur.Key() })
+			}
+			l.setLocate(can, func() bool {
 				current := l.playback.Current().Peek()
 				if current == nil {
 					return false
