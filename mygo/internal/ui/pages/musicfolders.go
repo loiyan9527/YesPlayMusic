@@ -132,7 +132,7 @@ func (l *Library) folder(id string) {
 			})
 			return
 		}
-		pp := &playlistPage{Pages: l.Pages, source: model.SourceLocal, id: id, folder: true, detail: detail, query: ui.NewSignal(""), order: ui.NewSignal(0), descending: ui.NewSignal(false)}
+		pp := &playlistPage{Pages: l.Pages, source: model.SourceLocal, id: id, folder: true, detail: detail, query: ui.NewSignal(""), order: ui.NewSignal(0), descending: ui.NewSignal(false), canLocate: ui.NewSignal(false)}
 		pp.view()
 	})
 }

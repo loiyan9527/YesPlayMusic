@@ -99,7 +99,9 @@ export function lyrics({ id }) {
 export function stream({ id, quality }) {
   if (id === "ticket") return { url: "https://unused.test/stream", expiresAt: Date.UTC(2030, 0, 1) };
   if (id === "invalid-ticket") return { url: "https://unused.test/stream", expiresAt: "2030-01-01" };
-  return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? `file://${host.dir}/index.js` : host.setting("server") + "/bin?q=" + quality };
+  const dir = String(host.dir).replace(/\\/g, "/");
+  const own = "file://" + (dir.startsWith("/") ? dir : "/" + dir) + "/index.js";
+  return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? own : host.setting("server") + "/bin?q=" + quality };
 }
 export function escape() { return import("../../outside.js"); }
 export function nowPlaying({ track }) { host.storage.set("k", ["now", track]); }

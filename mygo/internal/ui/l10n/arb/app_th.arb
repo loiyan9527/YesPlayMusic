@@ -685,6 +685,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "ไม่มีเนื้อเพลง",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "ล็อกตำแหน่ง",
+  "desktopLyricUnlock": "ปลดล็อกตำแหน่ง",
+  "desktopLyricFontSmaller": "ลดขนาดตัวอักษร",
+  "desktopLyricFontLarger": "เพิ่มขนาดตัวอักษร",
   "actionLocateCurrent": "ค้นหาเพลงที่กำลังเล่น",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "ชั้นอัลบั้ม",
+  "libraryDisplayList": "รายการ",
+  "libraryDisplayAlbumTip": "สลับเป็นมุมมองรายการ",
+  "libraryDisplayListTip": "สลับเป็นมุมมองชั้นอัลบั้ม"
 }

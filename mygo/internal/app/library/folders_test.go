@@ -110,6 +110,9 @@ func TestUnreadableFoldersAreTold(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(locked, 0o755) })
+	if _, err := os.ReadDir(locked); err == nil {
+		t.Skip("running with privileges that bypass folder permissions")
+	}
 	r := openRig(t, locked)
 	if got := r.l.Unreadable().Peek(); !slices.Equal(got, []string{locked}) {
 		t.Fatalf("unreadable %q", got)

@@ -184,6 +184,61 @@ func (s *Settings) Set(t Toggle, on bool) {
 	})
 }
 
+// LibraryDisplayMode names how the songs tab shows: the record shelf by
+// default, or rows.
+type LibraryDisplayMode string
+
+const (
+	LibraryAlbumDisplay LibraryDisplayMode = "album"
+	LibraryListDisplay  LibraryDisplayMode = "list"
+)
+
+// LibraryDisplay is the chosen display of the library, album by default.
+func (s *Settings) LibraryDisplay() LibraryDisplayMode {
+	mode := s.read(func(p *platform.Prefs) any { return p.LibraryDisplay }).(string)
+	if mode == string(LibraryListDisplay) {
+		return LibraryListDisplay
+	}
+	return LibraryAlbumDisplay
+}
+
+// LibrarySongSort is the order of the songs: "title" by default, or "added",
+// "artist", "album", and whether it is turned round.
+func (s *Settings) LibrarySongSort() (string, bool) {
+	by := s.read(func(p *platform.Prefs) any { return p.LibrarySongSort }).(string)
+	if by != "added" && by != "artist" && by != "album" {
+		by = "title"
+	}
+	desc := s.read(func(p *platform.Prefs) any { return p.LibrarySongDesc }).(bool)
+	return by, desc
+}
+
+// SetLibrarySongSort remembers the order of the songs.
+func (s *Settings) SetLibrarySongSort(by string, desc bool) {
+	s.change(func(p *platform.Prefs) { p.LibrarySongSort, p.LibrarySongDesc = by, desc })
+}
+
+// LibraryShelfSort is the order of the albums: "title" by default or "release".
+func (s *Settings) LibraryShelfSort() string {
+	if s.read(func(p *platform.Prefs) any { return p.LibraryShelfSort }).(string) == "release" {
+		return "release"
+	}
+	return "title"
+}
+
+// SetLibraryShelfSort remembers the order of the albums shelf.
+func (s *Settings) SetLibraryShelfSort(by string) {
+	s.change(func(p *platform.Prefs) { p.LibraryShelfSort = by })
+}
+
+// SetLibraryDisplay remembers the chosen display of the library.
+func (s *Settings) SetLibraryDisplay(mode LibraryDisplayMode) {
+	if mode != LibraryListDisplay {
+		mode = LibraryAlbumDisplay
+	}
+	s.change(func(p *platform.Prefs) { p.LibraryDisplay = string(mode) })
+}
+
 // Raw reads a setting that is kept as Flutter keeps it: "shortcuts" or
 // "mcp".
 func (s *Settings) Raw(name string) json.RawMessage {

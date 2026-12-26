@@ -20,7 +20,7 @@ English | [简体中文](AGENTS.zh-CN.md)
 - Name files `YYYY-MM-DD-<short-topic>.md` in lowercase kebab-case. Product/user-facing docs follow the existing bilingual rule; internal AI notes may be in Chinese.
 - Do not create standalone Markdown files at the repo root or inside source directories for AI planning. Update the relevant file under `docs/` instead.
 - All AI tools share one memory directory: `docs/memory/`. The repo-root `.workbuddy-ai/` is a junction to `docs/`, so platform tooling resolves `.workbuddy-ai/memory/` to the same place. Do not treat it as human-facing documentation.
-- `upstream` remotes are read-only. Never push to them; their push URL is set to `DISABLE` and a `pre-push` hook blocks it. Develop on `dev` and keep `main` as a fast-forward mirror of upstream.
+- This repo is an independent fork of `qier222/YesPlayMusic`, not a tracking branch. Do not add an `upstream` remote or merge upstream branches; treat upstream only as a code source and hand-port selected base-layer changes. Never push to upstream (a `pre-push` hook blocks it). Develop on `dev`. See [the fork/upstream policy](docs/decisions/2026-12-23-independent-fork-upstream-policy.md).
 - Do not commit or push unless the user explicitly authorizes it. Keep changes in the working tree while iterating, and wait for the user's go-ahead before creating a commit or pushing.
 - Release process and required secrets: [release guide](docs/releasing.md).
 - Keep history linear: no merge commits. Update a branch with `git rebase main`, never `git merge main`; land it on `main` with `git merge --ff-only <branch>` (rebase first if that fails). Pull with `git pull --rebase`.

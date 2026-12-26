@@ -673,6 +673,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "Нет текста песни",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "Заблокировать позицию",
+  "desktopLyricUnlock": "Разблокировать позицию",
+  "desktopLyricFontSmaller": "Уменьшить размер шрифта",
+  "desktopLyricFontLarger": "Увеличить размер шрифта",
   "actionLocateCurrent": "Найти воспроизводимую песню",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "Полка альбомов",
+  "libraryDisplayList": "Список",
+  "libraryDisplayAlbumTip": "Переключить на список",
+  "libraryDisplayListTip": "Переключить на полку альбомов"
 }

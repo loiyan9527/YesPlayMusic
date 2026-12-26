@@ -673,6 +673,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "暫無歌詞",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "鎖定位置",
+  "desktopLyricUnlock": "解鎖位置",
+  "desktopLyricFontSmaller": "縮小字體",
+  "desktopLyricFontLarger": "放大字體",
   "actionLocateCurrent": "定位目前播放",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "唱片架顯示",
+  "libraryDisplayList": "列表顯示",
+  "libraryDisplayAlbumTip": "切換為列表顯示",
+  "libraryDisplayListTip": "切換為唱片架顯示"
 }

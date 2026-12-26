@@ -196,6 +196,11 @@ func launch(t *testing.T, src playlists.Source, changes ...func(*shell.App)) *wi
 	t.Cleanup(w.settings.Flush) // or it is written as its folder goes
 	w.settings.OnLang = append(w.settings.OnLang, l10n.Set)
 	t.Cleanup(func() { l10n.Set("zh") })
+	// These tests play songs from the songs list; the record shelf is shown
+	// unless the list is chosen, and has tests of its own.
+	w.settings.SetLibraryDisplay(settings.LibraryListDisplay)
+	w.settings.SetLibrarySongSort("added", false)
+	w.settings.SetLibraryShelfSort("release")
 	w.media = &fakeMedia{}
 	w.tray = &fakeTray{}
 	w.menuBar = &fakeMenuBar{}

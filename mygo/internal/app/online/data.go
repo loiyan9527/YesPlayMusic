@@ -64,8 +64,10 @@ type Data struct {
 	gen uint64
 	// forgetting are the invalidations whose files are still being deleted.
 	forgetting map[uint64]func(key string) bool
-	// used is when each entry in memory was last read or kept.
-	used     map[string]time.Time
+	// used is the order in which each entry in memory was last read or kept.
+	// A counter keeps the order strict even when the clock is coarse.
+	clock    uint64
+	used     map[string]uint64
 	failed   map[string]failure
 	trimming *time.Timer
 }
@@ -81,12 +83,13 @@ const (
 // past the caps, but for s itself. d.mu is held.
 func (d *Data) remember(key string, s stored) {
 	if d.mem == nil {
-		d.mem, d.used = map[string]stored{}, map[string]time.Time{}
+		d.mem, d.used = map[string]stored{}, map[string]uint64{}
 	}
 	d.forget(key)
 	d.mem[key] = s
 	d.memBytes += len(s.Data)
-	d.used[key] = time.Now()
+	d.clock++
+	d.used[key] = d.clock
 	limit, most := d.MaxEntries, d.MaxMemory
 	if limit <= 0 {
 		limit = DefaultMaxEntries
@@ -95,10 +98,10 @@ func (d *Data) remember(key string, s stored) {
 		most = DefaultMaxMemory
 	}
 	for len(d.mem) > 1 && (len(d.mem) > limit || d.memBytes > most) {
-		oldest, at := "", time.Time{}
-		for k, t := range d.used {
-			if oldest == "" || t.Before(at) {
-				oldest, at = k, t
+		oldest, at := "", uint64(0)
+		for k, n := range d.used {
+			if oldest == "" || n < at {
+				oldest, at = k, n
 			}
 		}
 		d.forget(oldest)
@@ -172,7 +175,8 @@ func (d *Data) peek(key string, p Policy) (json.RawMessage, time.Duration, bool)
 	d.mu.Lock()
 	s, ok := d.mem[key]
 	if ok {
-		d.used[key] = time.Now()
+		d.clock++
+		d.used[key] = d.clock
 	}
 	d.mu.Unlock()
 	if !ok && !p.Memory && d.dir() != "" {

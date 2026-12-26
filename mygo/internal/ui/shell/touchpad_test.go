@@ -10,6 +10,7 @@ import (
 
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/library"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/navigation"
+	"github.com/qier222/YesPlayMusic/mygo/internal/app/settings"
 	files "github.com/qier222/YesPlayMusic/mygo/internal/library"
 	"github.com/qier222/YesPlayMusic/mygo/internal/model"
 	"github.com/qier222/YesPlayMusic/mygo/internal/ui/shell"
@@ -217,6 +218,7 @@ func TestAVerticalGestureLeavesTheShelfOfAlbums(t *testing.T) {
 		a.Library = library.New(discs{}, a.System.Post)
 		a.Library.Open(nil, false)
 	})
+	w.settings.SetLibraryDisplay(settings.LibraryAlbumDisplay)
 	w.app.Navigation.Go(navigation.Route{Page: navigation.Library, Tab: navigation.Albums})
 	w.step(2 * time.Second)
 	at := ui.Point{X: width / 2, Y: height / 2}

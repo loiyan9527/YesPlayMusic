@@ -685,6 +685,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "Geen lyrics",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "Positie vergrendelen",
+  "desktopLyricUnlock": "Positie ontgrendelen",
+  "desktopLyricFontSmaller": "Lettergrootte verkleinen",
+  "desktopLyricFontLarger": "Lettergrootte vergroten",
   "actionLocateCurrent": "Huidig nummer zoeken",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "Albumplank",
+  "libraryDisplayList": "Lijst",
+  "libraryDisplayAlbumTip": "Wissel naar lijstweergave",
+  "libraryDisplayListTip": "Wissel naar plankweergave"
 }

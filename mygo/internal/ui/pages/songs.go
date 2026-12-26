@@ -84,12 +84,20 @@ func (l songList) view() {
 				if i < 0 {
 					return false
 				}
-				list.ScrollTo(i, s.Center)
+				list.ScrollTo(i, s.Center, theme.Curve(420*time.Millisecond, theme.EaseOutCubic))
 				return true
 			})
 		}
 		edgeFade(l.scroll)
-		yearScrubber(l.timeline, l.scroll)
+		ui.DynamicOn(func() bool { return l.timeline.Get().by == byAdded }, func(added bool) {
+			if added {
+				yearScrubber(l.timeline, l.scroll)
+			} else {
+				azScrubber(func() []markStart { return l.timeline.Get().marks() }, l.scroll, func(y float32) string {
+					return l.timeline.Get().sectionAt(y).short
+				})
+			}
+		})
 	})
 }
 
@@ -117,6 +125,8 @@ func (l songList) songRow(r songRow, current func() bool) {
 	}
 	detail := theme.Text(13, 500, theme.Body)
 	row := ui.Row().Group().Label(widget.RatingLabel(t.Title, t.ContentRating)).OnPointer(func(e ui.PointerEvent) {
+		if e.Kind == ui.PointerPress {
+		}
 		if e.Kind == ui.PointerPress && e.Button == 0 && e.Clicks == 2 {
 			play()
 		}

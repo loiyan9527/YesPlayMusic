@@ -15,6 +15,7 @@ type Live struct {
 	lyricFont    *ui.Signal[LyricFont]
 	changes      *ui.Signal[int]
 	lyricDisplay *ui.Signal[model.LyricDisplay]
+	libraryView  *ui.Signal[LibraryDisplayMode]
 	// OnLang is called with the language chosen before the interface is
 	// shown in it.
 	OnLang []func(code string)
@@ -27,6 +28,7 @@ func NewLive(s *Settings) *Live {
 	return &Live{
 		Settings: s, lang: ui.NewSignal(s.Lang()), changes: ui.NewSignal(0), lyricFont: ui.NewSignal(s.LyricFont()),
 		lyricDisplay: ui.NewSignal(s.Prefs().LyricDisplay.Valid()),
+		libraryView:  ui.NewSignal(s.LibraryDisplay()),
 	}
 }
 
@@ -98,6 +100,29 @@ func (l *Live) SetLyricDisplay(d model.LyricDisplay) {
 	}
 	l.Settings.change(func(p *platform.Prefs) { p.LyricDisplay = d })
 	l.lyricDisplay.Set(d)
+}
+
+// LibraryDisplay follows the chosen display of the library, album by default.
+func (l *Live) LibraryDisplay() LibraryDisplayMode {
+	if l == nil {
+		return LibraryAlbumDisplay
+	}
+	return l.libraryView.Get()
+}
+
+// LibraryDisplayPeek is the chosen display without following it, for what
+// runs outside a binding.
+func (l *Live) LibraryDisplayPeek() LibraryDisplayMode {
+	if l == nil {
+		return LibraryAlbumDisplay
+	}
+	return l.libraryView.Peek()
+}
+
+// SetLibraryDisplay changes how the songs tab shows.
+func (l *Live) SetLibraryDisplay(mode LibraryDisplayMode) {
+	l.Settings.SetLibraryDisplay(mode)
+	l.libraryView.Set(l.Settings.LibraryDisplay())
 }
 
 // IslandPrimaryDisplay follows changes to the island's target display.

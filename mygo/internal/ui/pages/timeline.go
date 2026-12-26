@@ -62,6 +62,7 @@ func (o songOrder) key(t *model.Track) string {
 // songTimeline is the rows of the song list: songs under the month they were
 // added in, or under their initial from A to Z.
 type songTimeline struct {
+	by       songSort       // order of the songs
 	tracks   []*model.Track // in the order of the list
 	rows     []songRow
 	tops     []float32 // of each row
@@ -112,7 +113,7 @@ func (r songRow) key() string {
 // newSongTimeline puts headings between tracks, which come newest first, in
 // an order.
 func newSongTimeline(tracks []*model.Track, order songOrder) *songTimeline {
-	t := &songTimeline{tracks: order.sorted(tracks)}
+	t := &songTimeline{by: order.by, tracks: order.sorted(tracks)}
 	heading := -1
 	for i, track := range t.tracks {
 		t.duration += track.Duration
@@ -188,11 +189,14 @@ func (t *songTimeline) marks() []markStart {
 	return marks
 }
 
-// scrollKey names the order, for where its list was scrolled to.
-func (o songOrder) scrollKey() string {
-	way := "asc"
-	if o.descending {
-		way = "desc"
+func (o songOrder) sortName() string {
+	switch o.by {
+	case byAdded:
+		return "added"
+	case byArtist:
+		return "artist"
+	case byAlbum:
+		return "album"
 	}
-	return [...]string{"added", "title", "artist", "album"}[o.by] + "/" + way
+	return "title"
 }

@@ -32,13 +32,29 @@ type Library struct {
 }
 
 func newLibrary(p *Pages) *Library {
+	order, shelfBy := songOrder{by: byTitle}, 0
+	if p.Settings != nil {
+		switch by, desc := p.Settings.LibrarySongSort(); by {
+		case "added":
+			order = songOrder{by: byAdded}
+		case "artist":
+			order = songOrder{by: byArtist, descending: desc}
+		case "album":
+			order = songOrder{by: byAlbum, descending: desc}
+		default:
+			order = songOrder{by: byTitle, descending: desc}
+		}
+		if p.Settings.LibraryShelfSort() == "release" {
+			shelfBy = 1
+		}
+	}
 	l := &Library{
 		Pages: p,
 		folders: ui.NewMemoFunc(func() []musicFolder {
 			return musicFolders(p.Library.Folders().Get(), p.Library.Tracks().Get())
 		}, nil),
-		songOrder:   ui.NewSignal(songOrder{}),
-		shelfSort:   ui.NewSignal(1),
+		songOrder:   ui.NewSignal(order),
+		shelfSort:   ui.NewSignal(shelfBy),
 		playlistTab: ui.NewSignal(0),
 		shelf:       newShelfState(),
 		avatars:     &avatars{found: map[string]*ui.Signal[string]{}},
@@ -88,8 +104,13 @@ func (l *Library) body() {
 		Opacity: true, Pose: true, AfterExits: false,
 		Animation: theme.Curve(280*time.Millisecond, theme.EaseOut), ExitDuration: 280 * time.Millisecond,
 	})
-	type place struct{ tab, source string }
-	ui.DynamicOn(func() place { return place{l.tab(), l.mineOf()} }, func(at place) {
+	type place struct {
+		tab, source string
+		mode        settings.LibraryDisplayMode
+	}
+	ui.DynamicOn(func() place {
+		return place{l.tab(), l.mineOf(), l.displayMode()}
+	}, func(at place) {
 		ui.Column().Style(
 			s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(libraryHeader), s.Bottom(0),
 			come, s.Enter(s.Opacity(0), s.Y(10)), s.Exit(s.Opacity(0)),
@@ -97,15 +118,15 @@ func (l *Library) body() {
 			ui.Show(func() bool { return l.myCount(at.tab) == 0 }, func() { l.nothing(at.tab) }, func() {
 				switch at.tab {
 				case navigation.Songs:
-					l.songs(at.source)
+					l.displaySongs(at.source, at.mode)
 				case navigation.Playlists:
-					l.playlistGrid(at.source)
+					l.playlistsShelf(at.source)
 				case navigation.Folders:
 					l.folderGrid()
 				case navigation.Artists:
 					l.artists(at.source)
 				default:
-					l.albums()
+					l.albumsShelf()
 				}
 			})
 		})
@@ -147,7 +168,7 @@ func noMusic(tab string) string {
 func (l *Library) header() {
 	ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(0), s.Height(libraryHeader)).Children(func() {
 		ui.Box().Style(s.Position(s.Absolute), s.Left(40), s.Top(72)).Children(l.tabs)
-		ui.Box().Style(s.Position(s.Absolute), s.Right(104), s.Top(77)).Children(func() {
+		ui.Box().Style(s.Position(s.Absolute), s.Right(200), s.Top(77)).Children(func() {
 			ui.DynamicOn(l.tab, func(tab string) {
 				switch tab {
 				case navigation.Songs:
@@ -156,7 +177,16 @@ func (l *Library) header() {
 					widget.TextTabs(func() []widget.TextTab {
 						return []widget.TextTab{{Label: l10n.SortTitleAZ()}, {Label: l10n.SortReleased()}}
 					},
-						l.shelfSort.Get, l.shelfSort.Set)
+						l.shelfSort.Get, func(v int) {
+							l.shelfSort.Set(v)
+							if l.Settings != nil {
+								by := "title"
+								if v != 0 {
+									by = "release"
+								}
+								l.Settings.SetLibraryShelfSort(by)
+							}
+						})
 				case navigation.Playlists:
 					widget.TextTabs(func() []widget.TextTab {
 						return []widget.TextTab{{Label: l10n.ActionAll()}, {Label: l10n.LibraryCreatedByMe()}, {Label: l10n.LibraryCollected()}}
@@ -166,12 +196,54 @@ func (l *Library) header() {
 		})
 		ui.Box().Style(s.Position(s.Absolute), s.Right(40), s.Top(66)).Children(func() {
 			ui.Show(func() bool { return l.tab() != navigation.Folders }, func() {
-				widget.IconButton("coverflow", l10n.Coverflow, 40, func() {
-					l.open(navigation.Route{Page: navigation.Coverflow, Tab: ui.Untrack(l.tab)})
+				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+					// Only the songs tab switches between the shelf and rows.
+					// Albums and playlists always show on the shelf; their
+					// detail pages show the songs as a list.
+					ui.Show(func() bool { return l.tab() == navigation.Songs }, l.displaySwitch)
+					widget.IconButton("coverflow", l10n.Coverflow, 40, func() {
+						l.open(navigation.Route{Page: navigation.Coverflow, Tab: ui.Untrack(l.tab)})
+					})
 				})
 			})
 		})
 	})
+}
+
+// displaySwitch toggles the songs tab between the record shelf and rows.
+// New display styles can join as more modes alongside
+// settings.LibraryAlbumDisplay and LibraryListDisplay.
+func (l *Library) displaySwitch() {
+	tip := func() string {
+		if l.displayMode() == settings.LibraryListDisplay {
+			return l10n.LibraryDisplayListTip()
+		}
+		return l10n.LibraryDisplayAlbumTip()
+	}
+	icon := func() string {
+		if l.displayMode() == settings.LibraryListDisplay {
+			return "shelf"
+		}
+		return "list"
+	}
+	ui.ButtonBase().Label(tip).Tooltip(tip).OnClick(l.toggleDisplay).Group().Style(s.Size(40), s.NoShrink(true)).Children(func() {
+		ui.Row().Style(
+			s.Size(40), s.Radius(20), s.Align(s.Center), s.Justify(s.Center),
+			s.Background(theme.Raised), s.GroupHover(s.Background(theme.Hover)), theme.FadeColors,
+		).Children(func() {
+			ui.Dynamic(func() { widget.Icon(icon(), 20, theme.Ink) })
+		})
+	})
+}
+
+func (l *Library) toggleDisplay() {
+	next := settings.LibraryListDisplay
+	if l.displayModePeek() == settings.LibraryListDisplay {
+		next = settings.LibraryAlbumDisplay
+	}
+	if l.Settings != nil {
+		l.Settings.SetLibraryDisplay(next)
+	}
 }
 
 func (l *Library) songSorts() []widget.TextTab {
@@ -204,6 +276,10 @@ func (l *Library) sortSongs(i int) {
 		o = songOrder{by: next}
 	}
 	l.songOrder.Set(o)
+	if l.Settings != nil {
+		l.Settings.SetLibrarySongSort(o.sortName(), o.descending)
+	}
+	l.scrolls.at("library/"+l.mineOf()+"/songs").ScrollTo(0, 0)
 }
 
 func (l *Library) tabs() {
@@ -300,41 +376,38 @@ func (l *Library) songs(source string) {
 	}, nil)
 	var locate func() bool
 	canLocate := ui.NewSignal(false)
-	ui.Row().Style(s.Height(48), s.NoShrink(true), s.Padding(8, 40, 0), s.Align(s.Center), s.Justify(s.SpaceBetween)).
-		Children(func() {
-			ui.Row().Style(s.Gap(8)).Children(func() {
-				widget.PlayPill(func() { l.Playback.PlayInOrder(l.listed(timeline)) })
-				widget.SoftPill("shuffle", l10n.ActionShuffle(), func() { l.Playback.PlayShuffled(l.listed(timeline)) })
-			})
-			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
-				widget.IconButtonUnless(func() bool { return !canLocate.Get() }, 0.4, "locate", l10n.ActionLocateCurrent(), 28, func() {
-					if locate != nil {
-						locate()
-					}
-				})
-				ui.Text(func() string { return l10n.LongDuration(timeline.Get().duration) }).
-					Style(theme.Text(13, 600, theme.Body), s.TextColor(theme.Faint))
-			})
-		})
-	ui.DynamicOn(l.songOrder.Get, func(o songOrder) {
-		songList{
-			timeline: timeline,
-			playback: l.Playback,
-			artwork:  l.Artwork,
-			links:    l.links,
-			scroll:   l.scrolls.at("library/" + source + "/songs/" + o.scrollKey()),
-			play:     func(index int) { l.Playback.Play(l.listed(timeline), index) },
-			liked:    func(t *model.Track) bool { return l.Likes.Has(t.Key()) },
-			like:     func(t *model.Track) { l.Likes.Toggle(t.Key()) },
-			menu: func(row ui.Element, t *model.Track) func() bool {
-				return l.contextMenu(row, func() menu { return l.trackMenu(t) })
+	l.collectionBar(
+		func() { l.Playback.PlayInOrder(l.listed(timeline)) },
+		func() { l.Playback.PlayShuffled(l.listed(timeline)) },
+		&locator{
+			can: func() bool { return canLocate.Get() },
+			jump: func() {
+				if locate != nil {
+					locate()
+				}
 			},
-			setLocate: func(can, fn func() bool) {
-				locate = fn
-				ui.WatchFunc(can, func(v, _ bool) { canLocate.Set(v) }, func(a, b bool) bool { return a == b })
-			},
-		}.view()
-	})
+		},
+		func() string { return l10n.LongDuration(timeline.Get().duration) },
+	)
+	// One list: it follows the order through its timeline memo, so rows keep
+	// their handlers and stay interactive after an order change.
+	songList{
+		timeline: timeline,
+		playback: l.Playback,
+		artwork:  l.Artwork,
+		links:    l.links,
+		scroll:   l.scrolls.at("library/" + source + "/songs"),
+		play:     func(index int) { l.Playback.Play(l.listed(timeline), index) },
+		liked:    func(t *model.Track) bool { return l.Likes.Has(t.Key()) },
+		like:     func(t *model.Track) { l.Likes.Toggle(t.Key()) },
+		menu: func(row ui.Element, t *model.Track) func() bool {
+			return l.contextMenu(row, func() menu { return l.trackMenu(t) })
+		},
+		setLocate: func(can, fn func() bool) {
+			locate = fn
+			ui.WatchFunc(can, func(v, _ bool) { canLocate.Set(v) }, func(a, b bool) bool { return a == b })
+		},
+	}.view()
 }
 
 // listed are the songs of the library in the order of the list, to play.

@@ -673,6 +673,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "No lyrics",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "Lock position",
+  "desktopLyricUnlock": "Unlock position",
+  "desktopLyricFontSmaller": "Decrease font size",
+  "desktopLyricFontLarger": "Increase font size",
   "actionLocateCurrent": "Locate playing song",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "Album shelf",
+  "libraryDisplayList": "List",
+  "libraryDisplayAlbumTip": "Switch to list view",
+  "libraryDisplayListTip": "Switch to album shelf view"
 }

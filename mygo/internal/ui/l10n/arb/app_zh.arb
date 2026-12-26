@@ -1597,6 +1597,22 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "暂无歌词",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "锁定位置",
+  "@desktopLyricLock": {"description": "Tooltip of the button that locks the desktop lyrics overlay against dragging and click-throughs."},
+  "desktopLyricUnlock": "解锁位置",
+  "@desktopLyricUnlock": {"description": "Tooltip of the button that unlocks the desktop lyrics overlay."},
+  "desktopLyricFontSmaller": "缩小字体",
+  "@desktopLyricFontSmaller": {"description": "Tooltip of the button that makes the desktop lyrics text smaller."},
+  "desktopLyricFontLarger": "放大字体",
+  "@desktopLyricFontLarger": {"description": "Tooltip of the button that makes the desktop lyrics text larger."},
   "actionLocateCurrent": "定位当前播放",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "唱片架显示",
+  "@libraryDisplayAlbum": {"description": "Name of the album shelf display mode for songs, albums and playlists."},
+  "libraryDisplayList": "列表显示",
+  "@libraryDisplayList": {"description": "Name of the list display mode for songs, albums and playlists."},
+  "libraryDisplayAlbumTip": "切换为列表显示",
+  "@libraryDisplayAlbumTip": {"description": "Tooltip of the button that switches the library to list display."},
+  "libraryDisplayListTip": "切换为唱片架显示",
+  "@libraryDisplayListTip": {"description": "Tooltip of the button that switches the library to album shelf display."}
 }

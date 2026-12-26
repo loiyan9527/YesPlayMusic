@@ -9,6 +9,7 @@ import (
 
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/library"
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/navigation"
+	"github.com/qier222/YesPlayMusic/mygo/internal/app/settings"
 	"github.com/qier222/YesPlayMusic/mygo/internal/ui/l10n"
 	"github.com/qier222/YesPlayMusic/mygo/internal/ui/shell"
 )
@@ -133,6 +134,7 @@ func TestMenusStayInTheWindow(t *testing.T) {
 	}
 	albums := w.app.Navigation.Library()
 	albums.Tab = navigation.Albums
+	w.settings.SetLibraryDisplay(settings.LibraryAlbumDisplay)
 	for _, height := range []float32{620, 900, 1200, 1500} {
 		open(albums, width, height)
 		b, ok := w.shown(l10n.ActionMore())
@@ -144,6 +146,7 @@ func TestMenusStayInTheWindow(t *testing.T) {
 	}
 	songs := albums
 	songs.Tab = navigation.Songs
+	w.settings.SetLibraryDisplay(settings.LibraryListDisplay)
 	for _, at := range []struct{ height, x float32 }{{1200, 400}, {1200, 1250}, {276, 400}, {276, 1250}} {
 		open(songs, width, at.height)
 		p := ui.Point{X: at.x, Y: w.place("Song 1 of Disc 00").Y}

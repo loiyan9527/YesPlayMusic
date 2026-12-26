@@ -64,3 +64,5 @@ mygo/libmpv-2.dll
 
 # mygo dev build artifacts
 mygo/.mygo/
+mygo/ypm-dev.exe
+mygo/ypm-dev.exe~

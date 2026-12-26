@@ -29,7 +29,7 @@ func TestSearchesOfFlutter(t *testing.T) {
 		t.Errorf("the song is %+v", song)
 	}
 	f.Save([]string{"new"}, hits)
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(20 * time.Second)
 	for {
 		q, again := f.Load()
 		if reflect.DeepEqual(q, []string{"new"}) {

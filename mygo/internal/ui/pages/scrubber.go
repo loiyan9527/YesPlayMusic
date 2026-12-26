@@ -2,6 +2,7 @@ package pages
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	s "github.com/egoist/mygo/style"
@@ -127,7 +128,7 @@ func middle(tick int) float32 { return float32(tick)*tickStep + tickHeight/2. }
 func (b *scrubber) draw(p *ui.Painter, r ui.Rect) {
 	label := func(size float32) s.Attr { return theme.Text(size, 600, theme.Body) }
 	if b.marks == nil {
-		b.placeMarks(func(text string) float32 { return p.ShapeText(text, label(10), 0).Width })
+		b.placeMarks(func(text string) float32 { return p.ShapeText(text, label(10), 0).Height })
 	}
 	current, over := tickAt(b.fraction()), b.over.Peek()
 	hovered, _, at := b.target(b.pointer)
@@ -159,10 +160,7 @@ func (b *scrubber) draw(p *ui.Painter, r ui.Rect) {
 	}
 	for _, mark := range b.marks {
 		text := p.ShapeText(mark.mark, label(10), 0)
-		// Turned a quarter clockwise, what was its left is at the top.
-		p.Transform(ui.Matrix{B: 1, C: -1, X: r.X + 33 + text.Height, Y: r.Y + mark.top}, func() {
-			p.Text(text, 0, 0, inkOf(0.4))
-		})
+		p.Text(text, r.X+tickRight+2, r.Y+mark.top, inkOf(0.4))
 	}
 }
 
@@ -186,3 +184,143 @@ func (b *scrubber) placeMarks(width func(string) float32) {
 }
 
 func inkOf(alpha float32) s.Color { return theme.Ink.Alpha(alpha) }
+
+// azScrubber shows the whole A-Z index beside a list. Letters without rows are
+// dimmed; pressing or dragging over one goes to the nearest letter that has
+// rows, so no section is ever missing from the ruler.
+func azScrubber(marks func() []markStart, scroll *ui.ScrollState, label func(float32) string) {
+	b := &azBar{
+		scroll: scroll, label: label,
+		over: ui.NewAnimated(0, theme.Curve(120*time.Millisecond, theme.EaseOut)),
+	}
+	b.el = ui.Box().AccessHidden(true).Style(
+		s.Position(s.Absolute), s.Right(24), s.Top(scrubberTop), s.Width(scrubberWidth), s.Height(tickCount*tickStep),
+		s.Cursor(s.CursorPointer),
+	).Draw(b.draw).OnPointerMove(func(x, y float32) {
+		b.pointer = ui.Point{X: x, Y: y}
+		b.el.Repaint()
+	}).OnHover(func(in bool) {
+		if in {
+			b.over.Set(1)
+		} else {
+			b.over.Set(0)
+		}
+	}).OnPointer(b.press)
+
+	ui.Watch(func() int { return tickAt(b.fraction()) }, func(int, int) { b.el.Repaint() })
+	ui.Watch(b.over.Get, func(float32, float32) { b.el.Repaint() })
+	// marks() runs only inside this binding, so callers may read signals; draw
+	// and press use the cached copy.
+	ui.WatchFunc(func() []markStart { return marks() }, func(list []markStart, _ []markStart) {
+		b.markStarts, b.places = list, nil
+		b.el.Repaint()
+	}, slices.Equal)
+}
+
+type azBar struct {
+	el         ui.Element
+	scroll     *ui.ScrollState
+	markStarts []markStart
+	label      func(float32) string
+	over       *ui.Animated
+	pointer    ui.Point
+	places     []azPlace
+	pressY     float32
+	dragged    bool
+}
+
+func (b *azBar) fraction() float32 {
+	if end := b.scroll.MaxY(); end > 0 {
+		return min(max(b.scroll.Y()/end, 0), 1)
+	}
+	return 0
+}
+
+func (b *azBar) placesNow() []azPlace {
+	if b.places == nil {
+		b.places = azPlacesFromMarks(b.markStarts)
+	}
+	return b.places
+}
+
+func azSlotAt(y float32) int {
+	return min(max(int(math.Round(float64((y-tickHeight/2.)/((tickCount-1)*tickStep)*float32(len(azLetters)-1)))), 0), len(azLetters)-1)
+}
+
+func azTickOf(slot int) int {
+	return min(max(int(math.Round(float64(slot)/float64(len(azLetters)-1)*(tickCount-1))), 0), tickCount-1)
+}
+
+func (b *azBar) press(e ui.PointerEvent) {
+	if e.Button != 0 {
+		return
+	}
+	glide := ui.Animation{Duration: 420 * time.Millisecond, Ease: ui.EaseOut}
+	switch e.Kind {
+	case ui.PointerPress:
+		b.pressY, b.dragged = e.Y, false
+	case ui.PointerMove:
+		if b.dragged = b.dragged || float32(math.Abs(float64(e.Y-b.pressY))) >= tickHeight; b.dragged {
+			place, _ := azSkip(b.placesNow(), azSlotAt(e.Y))
+			b.scroll.ScrollTo(0, place.y, glide)
+		}
+	case ui.PointerRelease:
+		if !b.dragged {
+			place, _ := azSkip(b.placesNow(), azSlotAt(e.Y))
+			b.scroll.ScrollTo(0, place.y, glide)
+		}
+	}
+}
+
+func (b *azBar) draw(p *ui.Painter, r ui.Rect) {
+	look := func(size float32) s.Attr { return theme.Text(size, 600, theme.Body) }
+	places := b.placesNow()
+	current, over := tickAt(b.fraction()), b.over.Peek()
+	hovered := azTickOf(azSlotAt(b.pointer.Y))
+	peak := middle(current)
+	for i := range tickCount {
+		away := float64(middle(i) - peak)
+		width, alpha := 5+12*float32(math.Exp(-away*away/(2*26*26))), float32(0.28)
+		switch i {
+		case current:
+			width, alpha = tickLongest, 1
+		case hovered:
+			width += (tickLongest - width) * over
+			alpha += (0.6 - alpha) * over
+		}
+		tick := ui.Rect{X: r.X + tickRight - width, Y: r.Y + float32(i)*tickStep, W: width, H: tickHeight}
+		p.Fill(tick, inkOf(alpha), tickHeight/2.)
+	}
+
+	var arrow ui.Path
+	arrow.MoveTo(r.X+tickRight-26, r.Y+peak-5)
+	arrow.LineTo(r.X+tickRight-26, r.Y+peak+5)
+	arrow.LineTo(r.X+tickRight-21, r.Y+peak)
+	arrow.Close()
+	p.FillPath(&arrow, inkOf(1))
+
+	if over > 0 && hovered != current {
+		slot := azSlotAt(b.pointer.Y)
+		place, on := azSkip(places, slot)
+		text := place.letter
+		if on && b.label != nil {
+			if at := b.label(place.y); at != "" {
+				text += " · " + at
+			}
+		}
+		l := p.ShapeText(text, look(11), 0)
+		p.Text(l, r.X+tickRight-21-l.Width, r.Y+middle(hovered)-l.Height/2, inkOf(0.9*over))
+	}
+	for slot, place := range places {
+		tick := azTickOf(slot)
+		text := p.ShapeText(place.letter, look(10), 0)
+		alpha := float32(0.4)
+		if !place.on {
+			alpha = 0.12
+		}
+		if slot == azSlotAt(b.pointer.Y) && over > 0 {
+			alpha = 0.9 * over
+		}
+		p.Text(text, r.X+tickRight+2, r.Y+middle(tick)-text.Height/2, inkOf(alpha))
+	}
+}

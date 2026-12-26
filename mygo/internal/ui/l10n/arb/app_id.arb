@@ -685,6 +685,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "Tidak ada lirik",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "Kunci posisi",
+  "desktopLyricUnlock": "Buka kunci posisi",
+  "desktopLyricFontSmaller": "Perkecil ukuran font",
+  "desktopLyricFontLarger": "Perbesar ukuran font",
   "actionLocateCurrent": "Temukan lagu yang diputar",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "Rak album",
+  "libraryDisplayList": "Daftar",
+  "libraryDisplayAlbumTip": "Beralih ke tampilan daftar",
+  "libraryDisplayListTip": "Beralih ke tampilan rak"
 }

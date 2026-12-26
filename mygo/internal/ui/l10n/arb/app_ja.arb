@@ -673,6 +673,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "歌詞はありません",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "位置をロック",
+  "desktopLyricUnlock": "位置のロックを解除",
+  "desktopLyricFontSmaller": "文字サイズを小さく",
+  "desktopLyricFontLarger": "文字サイズを大きく",
   "actionLocateCurrent": "再生中の曲を探す",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "アルバム棚",
+  "libraryDisplayList": "リスト",
+  "libraryDisplayAlbumTip": "リスト表示に切り替え",
+  "libraryDisplayListTip": "アルバム棚表示に切り替え"
 }

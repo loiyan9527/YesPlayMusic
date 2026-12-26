@@ -223,6 +223,19 @@ func (p *Pages) albumArtist(a *model.Album) {
 	})
 }
 
+// orderAlbumTracks is the songs of an album by title, optionally turned round.
+func orderAlbumTracks(tracks []*model.Track, descending bool) []*model.Track {
+	out := slices.Clone(tracks)
+	slices.SortStableFunc(out, func(x, y *model.Track) int {
+		c := model.CompareText(x.Title, y.Title)
+		if descending {
+			return -c
+		}
+		return c
+	})
+	return out
+}
+
 // albumTracks is the header of the tracks and their list, which alone
 // scrolls.
 func (p *Pages) albumTracks(a *model.Album) {
@@ -234,13 +247,22 @@ func (p *Pages) albumTracks(a *model.Album) {
 	scroll := p.scrolls.at("detail/album/" + a.ID + "/tracks")
 	opening := ui.Untrack(scroll.Y) <= 0
 	ui.Current().Post(func() { opening = false })
+	descending := ui.NewSignal(false)
+	sorted := ui.NewMemoFunc(func() []*model.Track {
+		return orderAlbumTracks(a.Tracks, descending.Get())
+	}, nil)
 	var locate func() bool
 	canLocate := ui.NewSignal(false)
 
 	ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill), s.MarginLeft(64), s.PaddingTop(96)).Children(func() {
 		ui.Row().Style(s.Height(28), s.Align(s.Center), s.Justify(s.SpaceBetween), s.NoShrink(true)).Children(func() {
 			ui.Text(l10n.AlbumTracks()).Style(theme.Text(20, 700, theme.Semi), s.TextColor(theme.Ink))
-			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Row().Style(s.Gap(16), s.Align(s.Center)).Children(func() {
+				widget.TextTabs(func() []widget.TextTab {
+					return []widget.TextTab{alphaTab(l10n.SortTitleAZ(), l10n.SortTitleZA(), descending.Get())}
+				}, func() int { return 0 }, func(int) {
+					descending.Set(!descending.Peek())
+				})
 				widget.IconButtonUnless(func() bool { return !canLocate.Get() }, 0.4, "locate", l10n.ActionLocateCurrent(), 28, func() {
 					if locate != nil {
 						locate()
@@ -253,14 +275,22 @@ func (p *Pages) albumTracks(a *model.Album) {
 		ui.Box().Style(s.Grow(1), s.MinHeight(0), s.Width(s.Fill)).Children(func() {
 			type row struct {
 				track *model.Track
-				i     int // -1 for the footer
+				i     int // where it shows, -1 for the footer
+				place int // where it is in the album
 			}
-			rows := make([]row, 0, len(a.Tracks)+1)
+			places := make(map[*model.Track]int, len(a.Tracks))
 			for i, t := range a.Tracks {
-				rows = append(rows, row{t, i})
+				places[t] = i
 			}
-			rows = append(rows, row{i: -1})
-			list := ui.List(func() []row { return rows }, func(r row) int { return r.i }, func(r row, at ui.ListRow) {
+			rows := ui.NewMemoFunc(func() []row {
+				tracks := sorted.Get()
+				out := make([]row, 0, len(tracks)+1)
+				for i, t := range tracks {
+					out = append(out, row{track: t, i: i, place: places[t]})
+				}
+				return append(out, row{i: -1})
+			}, nil)
+			list := ui.List(rows.Get, func(r row) int { return r.i }, func(r row, at ui.ListRow) {
 				if r.i < 0 {
 					albumFooter(a)
 					return
@@ -268,20 +298,20 @@ func (p *Pages) albumTracks(a *model.Album) {
 				if opening {
 					widget.ComeIn(at.Element(), time.Duration(min(r.i, 14))*20*time.Millisecond)
 				}
-				p.albumTrack(a, r.track, r.i)
+				p.albumTrack(a, r.track, r.i, r.place)
 			}).EstimatedRowHeight(48).Label(l10n.AlbumTracks())
 			list.TrackScroll(scroll).Scrollbars(false)
-			list.Style(s.Size(s.Fill), s.PaddingTop(12))
+			list.Style(s.Size(s.Fill), s.PaddingTop(12), s.PaddingRight(100))
 			locate = func() bool {
 				current := p.Playback.Current().Peek()
 				if current == nil {
 					return false
 				}
-				i := slices.IndexFunc(a.Tracks, func(t *model.Track) bool { return t != nil && t.Key() == current.Key() })
+				i := slices.IndexFunc(sorted.Peek(), func(t *model.Track) bool { return t != nil && t.Key() == current.Key() })
 				if i < 0 {
 					return false
 				}
-				list.ScrollTo(i, s.Center)
+				list.ScrollTo(i, s.Center, theme.Curve(420*time.Millisecond, theme.EaseOutCubic))
 				return true
 			}
 			ui.WatchFunc(func() bool {
@@ -289,6 +319,26 @@ func (p *Pages) albumTracks(a *model.Album) {
 				return current != nil && slices.ContainsFunc(a.Tracks, func(t *model.Track) bool { return t != nil && t.Key() == current.Key() })
 			}, func(v, _ bool) { canLocate.Set(v) }, func(a, b bool) bool { return a == b })
 			trackFade(scroll)
+			azScrubber(func() []markStart {
+				var out []markStart
+				for i, t := range sorted.Get() {
+					initial := model.SortInitial(t.Title)
+					if n := len(out); n > 0 && out[n-1].section.mark == initial {
+						continue
+					}
+					out = append(out, markStart{
+						section: section{title: initial, short: initial, mark: initial},
+						row:     i, y: float32(i) * 48,
+					})
+				}
+				return out
+			}, scroll, func(y float32) string {
+				tracks := sorted.Peek()
+				if len(tracks) == 0 {
+					return ""
+				}
+				return tracks[min(max(int(y/48), 0), len(tracks)-1)].Title
+			})
 		})
 	})
 }
@@ -333,8 +383,9 @@ func albumFooterText(a *model.Album) string {
 	return strings.Join(lines, "\n")
 }
 
-// albumTrack is a row of a track on its album's page.
-func (p *Pages) albumTrack(a *model.Album, t *model.Track, i int) {
+// albumTrack is a row of a track on its album's page: i is where it shows,
+// place where it is in the album.
+func (p *Pages) albumTrack(a *model.Album, t *model.Track, i, place int) {
 	current := func() bool {
 		c := p.Playback.Current().Get()
 		return c != nil && c.Key() == t.Key()
@@ -344,7 +395,7 @@ func (p *Pages) albumTrack(a *model.Album, t *model.Track, i int) {
 			p.Playback.Toggle()
 			return
 		}
-		p.Playback.Play(p.albumSongs(a), i)
+		p.Playback.Play(p.albumSongs(a), place)
 	}
 	liked := func() bool { return p.Likes.Has(t.Key()) }
 	ui.Box().Style(s.PaddingBottom(2)).Children(func() {

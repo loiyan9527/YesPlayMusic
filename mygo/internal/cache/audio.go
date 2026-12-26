@@ -367,7 +367,7 @@ func (a *Audio) download(ctx context.Context, key string, s *model.AudioStream, 
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.gen != gen {
-		_ = os.Remove(mp + ".tmp")
+		_ = os.Remove(mp + ".cache.tmp")
 		_ = os.Remove(audio)
 		return errInvalidated
 	}

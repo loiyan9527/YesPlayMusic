@@ -106,7 +106,7 @@ func TestAudioIsKeptAcrossRuns(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 	u, _ := url.Parse(got.URL)
-	if b, _ := os.ReadFile(filepath.FromSlash(u.Path)); string(b) != string(payload) {
+	if b, _ := os.ReadFile(model.FilePath(u)); string(b) != string(payload) {
 		t.Error("file differs")
 	}
 	if srv.hits.Load() != 1 {
@@ -128,7 +128,7 @@ func TestAudioExpiresAfterAMonth(t *testing.T) {
 	if _, ok := a.Get("demo@u1/s1"); ok {
 		t.Error("kept past the month")
 	}
-	if _, err := os.Stat(filepath.FromSlash(u.Path)); err == nil {
+	if _, err := os.Stat(model.FilePath(u)); err == nil {
 		t.Error("file stayed")
 	}
 	if a.Size() != 0 {
@@ -181,7 +181,7 @@ func audioOf(t *testing.T, a *Audio, key string) string {
 		t.Fatalf("no %s", key)
 	}
 	u, _ := url.Parse(s.URL)
-	return filepath.FromSlash(u.Path)
+	return model.FilePath(u)
 }
 
 func TestTrimGoesByAgeThenByPlay(t *testing.T) {

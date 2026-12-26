@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-26
+
+- 重新设计桌面歌词：透明背景、当前句与下一句同屏显示原词与译文、悬停出现操控胶囊、可锁定位置并点击穿透、可调字号、可切歌与关闭。 / Redesigned desktop lyrics with a transparent overlay, current and next lines with translations, a hover control pill, lockable click-through position, font sizing and track controls.
+- 歌曲/专辑/歌单改用通用唱片架显示，共享播放、随机播放与定位当前播放工具条；歌曲 tab 可在唱片架与列表之间切换，专辑和歌单固定为唱片架并单击进入详情。 / Songs, albums and playlists share a record shelf with common play, shuffle and locate controls; the songs tab can switch to rows, while albums and playlists open their details on a single click.
+- 唱片架与列表加入完整 A–Z 索引（空字母置灰并跳过），默认按标题 A–Z 排序；统一唱片宽度与封面大小，优化快速滚动与远距离定位的过渡动画。 / Full A–Z indexes (dimmed letters skip to the nearest available), title A–Z as the default order, uniform record widths and covers, and smoother fast-scroll and long-distance locate animations.
+- 专辑/歌单详情歌曲列表加入索引与定位，专辑详情默认按标题 A–Z 排序；单张卡片播放仅循环该专辑/歌单，顶部播放/随机播放连续播放全部。 / Detail song lists gain an A–Z index and locate button; a card's play button loops only that album or playlist, while the toolbar plays the whole collection in order.
+- 123pan WebDAV 插件 0.1.4 自动检测网盘新增歌曲并通知应用刷新曲库。 / The 123pan WebDAV plugin 0.1.4 detects new files on the server and tells the app to refresh the library.
+- 修复托盘退出、上一首行为、定位按钮与多处 Windows 兼容性问题。 / Fixed tray quit, Previous behavior, the locate button and several Windows compatibility issues.
+
 ## [3.2.0] - 未发布 / Unreleased
 
 - 桌面应用从 Flutter 迁移到 Go，使用原生界面工具包 [MyGo](https://github.com/egoist/mygo)。首次启动从 3.0 / 3.1 自动导入设置（含音量和静音）、播放队列、搜索记录、插件及其登录状态，已缓存的歌曲在后台导入。 / The desktop app moves from Flutter to Go using the [MyGo](https://github.com/egoist/mygo) native UI toolkit. On first launch it imports settings (including volume and mute), the play queue, search history, plugins and their sign-ins from 3.0 or 3.1, then imports cached songs in the background.

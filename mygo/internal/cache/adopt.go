@@ -138,8 +138,8 @@ func (a *Audio) adopt(ctx context.Context, s Found) (came bool, err error) {
 		BitRate: int(num("bitRate")), Size: int(st.Size()), Peak: num("peak"), Gain: num("gain"),
 		AlbumPeak: num("albumPeak"), AlbumGain: num("albumGain")}
 	b, _ := json.Marshal(m)
-	defer os.Remove(mp + ".tmp")
-	if err := os.WriteFile(mp+".tmp", b, 0o644); err != nil {
+	defer os.Remove(mp + ".adopt.tmp")
+	if err := os.WriteFile(mp+".adopt.tmp", b, 0o644); err != nil {
 		return false, err
 	}
 	// As new, so that a trim spares it until its description is there too.
@@ -155,7 +155,7 @@ func (a *Audio) adopt(ctx context.Context, s Found) (came bool, err error) {
 	if err := os.Rename(tmp, audio); err != nil {
 		return false, err
 	}
-	if err := os.Rename(mp+".tmp", mp); err != nil {
+	if err := os.Rename(mp+".adopt.tmp", mp); err != nil {
 		_ = os.Remove(audio)
 		return false, err
 	}

@@ -14,6 +14,8 @@ import (
 	"github.com/qier222/YesPlayMusic/mygo/internal/model"
 )
 
+var symlinkSupported = true
+
 func put(t *testing.T, path, data string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -29,7 +31,7 @@ func fakeFlutter(t *testing.T) string {
 	from := t.TempDir()
 	put(t, filepath.Join(from, "prefs.json"), `{"volume":0.4,"gainMode":"album","eq":{"enabled":true,"preset":"rock","custom":[1,2,3,4,5,6,7,8,9,0]},
 		"start":"/library/playlists","lang":"ja","swatch":"mint","keepRunning":false,"musicFolders":["/m"],"source":"ypm-fake",
-		"disabledPlugins":["x"],"mcp":{"enabled":true,"port":18931},"cacheDir":"`+filepath.Join(from, "elsewhere")+`","homeLayout":{"a":["b"]}}`)
+		"disabledPlugins":["x"],"mcp":{"enabled":true,"port":18931},"cacheDir":"`+filepath.ToSlash(filepath.Join(from, "elsewhere"))+`","homeLayout":{"a":["b"]}}`)
 	put(t, filepath.Join(from, "player.json"), `{"tracks":[
 		{"id":"/m/a.mp3","source":"local","name":"A","artists":[{"id":"ar","name":"Singer"}],"album":{"id":"al","name":"Al","imageUrl":"file:///x.jpg"},"duration":61000},
 		{"id":"42","source":"ypm-fake","name":"B","url":"https://e.test/42","artists":[],"album":{"id":"9","name":"Online","imageUrl":"https://e.test/c.jpg","images":{"large":"https://e.test/c.jpg"}},"duration":1000}],
@@ -43,7 +45,11 @@ func fakeFlutter(t *testing.T) string {
 	put(t, filepath.Join(from, "elsewhere", "audio", "ns", "abc.mp3"), "sound")
 	put(t, filepath.Join(from, "elsewhere", "audio", "ns", "bad.json"), `{"v":1,"key":"k","file":"../../prefs.json"}`)
 	if err := os.Symlink("/etc", filepath.Join(from, "plugins", "ypm-fake", "link")); err != nil {
-		t.Fatal(err)
+		// Windows needs Developer Mode or elevation to create symlinks.
+		if runtime.GOOS != "windows" {
+			t.Fatal(err)
+		}
+		symlinkSupported = false
 	}
 	return from
 }
@@ -166,7 +172,7 @@ func TestTheFlutterDataIsBroughtIn(t *testing.T) {
 			t.Fatalf("%s: %q, %v", f, got, err)
 		}
 	}
-	if exists(filepath.Join(to, "plugins", "ypm-fake", "link")) {
+	if symlinkSupported && exists(filepath.Join(to, "plugins", "ypm-fake", "link")) {
 		t.Fatal("a link was followed")
 	}
 

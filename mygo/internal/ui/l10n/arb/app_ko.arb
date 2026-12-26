@@ -673,6 +673,14 @@
   "@settingsDesktopLyricHint": {"description": "Hint for the desktop lyrics settings row."},
   "desktopLyricNoLyrics": "가사 없음",
   "@desktopLyricNoLyrics": {"description": "Shown in the desktop lyrics window when the song has no lyrics."},
+  "desktopLyricLock": "위치 고정",
+  "desktopLyricUnlock": "위치 고정 해제",
+  "desktopLyricFontSmaller": "글자 크기 줄이기",
+  "desktopLyricFontLarger": "글자 크기 키우기",
   "actionLocateCurrent": "재생 중인 곡 찾기",
-  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."}
+  "@actionLocateCurrent": {"description": "Button that scrolls a song list to the currently playing track."},
+  "libraryDisplayAlbum": "앨범 선반",
+  "libraryDisplayList": "목록",
+  "libraryDisplayAlbumTip": "목록 보기로 전환",
+  "libraryDisplayListTip": "앨범 선반 보기로 전환"
 }

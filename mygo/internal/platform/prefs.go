@@ -31,6 +31,16 @@ type Prefs struct {
 	// LibraryDefaultTab is the tab the library opens on: songs, albums or
 	// playlists.
 	LibraryDefaultTab string `json:"libraryDefaultTab,omitempty"`
+	// LibraryDisplay is how the songs tab shows: "album" for the record shelf,
+	// "list" for rows. Empty means the default ("album").
+	LibraryDisplay string `json:"libraryDisplay,omitempty"`
+	// LibrarySongSort is the order of the songs: "title" (default), "added",
+	// "artist" or "album"; LibrarySongDesc turns it round.
+	LibrarySongSort string `json:"librarySongSort,omitempty"`
+	LibrarySongDesc bool   `json:"librarySongDesc,omitempty"`
+	// LibraryShelfSort is the order of the albums shelf: "title" (default)
+	// or "release".
+	LibraryShelfSort string `json:"libraryShelfSort,omitempty"`
 	// Start is the page the app began at last, as Flutter names it: that of
 	// the source in use, before the source is there to say.
 	Start string `json:"start,omitempty"`
@@ -43,6 +53,11 @@ type Prefs struct {
 	ShowLibraryFolders bool                `json:"showLibraryFolders,omitempty"`
 	LyricFont          string              `json:"lyricFont,omitempty"`
 	LyricDisplay       model.LyricDisplay  `json:"lyricDisplay,omitempty"`
+	// DesktopLyricFontSize is the main line's font size of the desktop lyrics
+	// overlay; zero means the default. DesktopLyricLocked pins the overlay
+	// and lets clicks pass through it.
+	DesktopLyricFontSize int  `json:"desktopLyricFontSize,omitempty"`
+	DesktopLyricLocked   bool `json:"desktopLyricLocked,omitempty"`
 	// These are on unless turned off, so nil is on.
 	KeepRunning             *bool `json:"keepRunning,omitempty"`
 	TrackChangeNotification *bool `json:"trackChangeNotification,omitempty"`

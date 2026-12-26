@@ -117,6 +117,27 @@ func (w *window) ring(r ui.Rect) bool {
 	return blue > 100
 }
 
+// ringEdge tells whether the line of the focus shows on the border of r, not
+// on a button inside it.
+func (w *window) ringEdge(r ui.Rect) bool {
+	img := w.Image()
+	scale := float32(img.Bounds().Dy()) / height
+	box := image.Rect(int((r.X-6)*scale), int((r.Y-6)*scale), int((r.X+r.W+6)*scale), int((r.Y+r.H+6)*scale)).Intersect(img.Bounds())
+	inner := image.Rect(int((r.X+6)*scale), int((r.Y+6)*scale), int((r.X+r.W-6)*scale), int((r.Y+r.H-6)*scale))
+	blue := 0
+	for x := box.Min.X; x < box.Max.X; x++ {
+		for y := box.Min.Y; y < box.Max.Y; y++ {
+			if image.Pt(x, y).In(inner) {
+				continue
+			}
+			if r, g, b, _ := img.At(x, y).RGBA(); b>>8 > r>>8+60 && b>>8 > g>>8+30 {
+				blue++
+			}
+		}
+	}
+	return blue > 100
+}
+
 // Only Tab draws a line around what has the focus, as Flutter has none: not a
 // click, and not around a whole dialog.
 func TestOnlyTabDrawsTheLineOfTheFocus(t *testing.T) {
@@ -145,7 +166,7 @@ func TestOnlyTabDrawsTheLineOfTheFocus(t *testing.T) {
 		t.Fatalf("after the last button comes %q", got)
 	}
 	w.step(300 * time.Millisecond)
-	if w.ring(dialog) {
+	if w.ringEdge(dialog) {
 		t.Error("a line around the dialog")
 	}
 	w.Key(0, ui.KeyEscape)
