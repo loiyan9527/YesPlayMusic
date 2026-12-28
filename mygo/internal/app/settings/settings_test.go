@@ -72,6 +72,19 @@ func TestPlaybackGrantsAreSavedPerPlugin(t *testing.T) {
 	}
 }
 
+func TestDesktopLyricBackgroundSurvivesRestart(t *testing.T) {
+	file := platform.NewPrefsFile(t.TempDir())
+	s := New(file)
+	if got := s.DesktopLyricBackground(); got != "" {
+		t.Fatalf("default background = %q, want transparent", got)
+	}
+	s.SetDesktopLyricBackground("#11223380")
+	s.Flush()
+	if got := New(file).DesktopLyricBackground(); got != "#11223380" {
+		t.Errorf("background after restart = %q, want #11223380", got)
+	}
+}
+
 func TestIslandDisplaySurvivesRestart(t *testing.T) {
 	file := platform.NewPrefsFile(t.TempDir())
 	if err := os.WriteFile(file.Path(), []byte(`{"dynamicIsland":false}`), 0600); err != nil {

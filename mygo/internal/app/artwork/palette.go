@@ -80,8 +80,17 @@ type ColorStore interface {
 const (
 	maxColors     = 2000 // kept on disk, those used longest ago go first
 	colorWorkers  = 6
-	colorBatch    = 100 * time.Millisecond // colors that arrive within show at once
+	colorBatch    = 16 * time.Millisecond // colors that arrive within show at once
 	colorSaveWait = 500 * time.Millisecond
+)
+
+// colorState is how far the colors of a cover being taken have got.
+type colorState uint8
+
+const (
+	colorWarm colorState = iota + 1
+	colorUrgent
+	colorWorking
 )
 
 // Palettes takes the colors of covers in the background, and keeps them on
@@ -95,12 +104,13 @@ type Palettes struct {
 	known map[string]color.RGBA // what was taken, or read from the store
 	used  map[string]int        // when each was last used, by a count
 	clock int
-	asked map[string]bool // being taken
 	save  *time.Timer
 	saves sync.Mutex // one write at a time
 
 	mu      sync.Mutex
-	waiting []string // the first asked for first
+	urgent  []string // the last asked for first
+	warm    []string // the last asked for first
+	state   map[string]colorState
 	workers int
 	arrived map[string]*color.RGBA // nil for a cover that has no colors
 	flush   bool
@@ -112,7 +122,7 @@ func NewPalettes(load func(path string, side int) (image.Image, error), post fun
 	p := &Palettes{
 		load: load, post: post, store: store,
 		shown: map[string]*ui.Signal[Palette]{}, known: map[string]color.RGBA{},
-		used: map[string]int{}, asked: map[string]bool{}, arrived: map[string]*color.RGBA{},
+		used: map[string]int{}, state: map[string]colorState{}, arrived: map[string]*color.RGBA{},
 	}
 	for path, argb := range store.Load() {
 		p.known[path] = color.RGBA{uint8(argb >> 16), uint8(argb >> 8), uint8(argb), 0xff}
@@ -133,7 +143,7 @@ func (p *Palettes) Of(path string) Palette {
 		if c, ok := p.known[path]; ok {
 			first = PaletteOf(c)
 		} else {
-			p.ask(path)
+			p.ask(path, true)
 		}
 		sig = ui.NewSignal(first)
 		p.shown[path] = sig
@@ -145,14 +155,49 @@ func (p *Palettes) Of(path string) Palette {
 	return sig.Get()
 }
 
-func (p *Palettes) ask(path string) {
-	if p.asked[path] {
+// Warm takes the colors of the cover at path ahead of showing it, so Of
+// returns them at once instead of starting plain when its record enters
+// view. A cover whose colors are known, being taken, or without colors is
+// left as it is.
+func (p *Palettes) Warm(path string) {
+	if path == "" {
 		return
 	}
-	p.asked[path] = true
+	if _, ok := p.known[path]; ok {
+		return
+	}
+	if _, ok := p.shown[path]; ok {
+		return
+	}
+	p.ask(path, false)
+}
+
+// ask takes the colors of the cover at path. Urgent requests, which a view
+// waits for, load before warmed ones; a warmed cover asked for in view moves
+// ahead of the rest, and asking a warmed cover again moves it to the front of
+// the warm queue, as the caller asks farthest first.
+func (p *Palettes) ask(path string, urgent bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.waiting = append(p.waiting, path)
+	switch p.state[path] {
+	case colorWarm:
+		if i := slices.Index(p.warm, path); i >= 0 {
+			p.warm = slices.Delete(p.warm, i, i+1)
+		}
+		if !urgent {
+			p.warm = append(p.warm, path)
+			return
+		}
+	case colorUrgent, colorWorking:
+		return
+	}
+	if urgent {
+		p.state[path] = colorUrgent
+		p.urgent = append(p.urgent, path)
+	} else {
+		p.state[path] = colorWarm
+		p.warm = append(p.warm, path)
+	}
 	if p.workers < colorWorkers {
 		p.workers++
 		go p.work()
@@ -162,13 +207,20 @@ func (p *Palettes) ask(path string) {
 func (p *Palettes) work() {
 	for {
 		p.mu.Lock()
-		if len(p.waiting) == 0 {
+		var path string
+		switch {
+		case len(p.urgent) > 0:
+			path = p.urgent[len(p.urgent)-1]
+			p.urgent = p.urgent[:len(p.urgent)-1]
+		case len(p.warm) > 0:
+			path = p.warm[len(p.warm)-1]
+			p.warm = p.warm[:len(p.warm)-1]
+		default:
 			p.workers--
 			p.mu.Unlock()
 			return
 		}
-		path := p.waiting[0]
-		p.waiting = p.waiting[1:]
+		p.state[path] = colorWorking
 		p.mu.Unlock()
 
 		var c *color.RGBA
@@ -194,11 +246,13 @@ func (p *Palettes) show() {
 	p.mu.Lock()
 	arrived := p.arrived
 	p.arrived, p.flush = map[string]*color.RGBA{}, false
+	for path := range arrived {
+		delete(p.state, path)
+	}
 	p.mu.Unlock()
 
 	kept := false
 	for path, c := range arrived {
-		delete(p.asked, path)
 		palette := PlainPalette
 		if c != nil {
 			palette = PaletteOf(*c)

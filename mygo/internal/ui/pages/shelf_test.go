@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/qier222/YesPlayMusic/mygo/internal/model"
@@ -45,6 +46,68 @@ func TestTheShelfRulerShowsEveryLetter(t *testing.T) {
 	}
 	if z := marks[azSlot("Z")]; z.disabled || z.target != 2 {
 		t.Errorf("Z: %+v", z)
+	}
+}
+
+// The shelf takes the colors of records around its view ahead of time, the
+// nearest last so the palette workers load them first, and more on the side
+// it is moving toward.
+func TestShelfWarmOrder(t *testing.T) {
+	const n = 100
+	order := shelfWarmOrder(40, 44, n, 0)
+	if slices.ContainsFunc(order, func(i int) bool { return i >= 40 && i < 44 }) {
+		t.Errorf("records in view were warmed: %v", order)
+	}
+	for i := 40 - shelfWarmStill; i < 40; i++ {
+		if !slices.Contains(order, i) {
+			t.Errorf("record %d before view not warmed: %v", i, order)
+		}
+	}
+	for i := 44; i < 44+shelfWarmStill; i++ {
+		if !slices.Contains(order, i) {
+			t.Errorf("record %d after view not warmed: %v", i, order)
+		}
+	}
+	if got := order[len(order)-1]; got != 44 {
+		t.Errorf("last asked is %d, want the record after the view", got)
+	}
+
+	right := shelfWarmOrder(40, 44, n, 1)
+	before, after := 40-shelfWarmBehind, 44+shelfWarmAhead
+	if len(right) != shelfWarmBehind+shelfWarmAhead {
+		t.Errorf("moving right warms %d records, want %d", len(right), shelfWarmBehind+shelfWarmAhead)
+	}
+	if !slices.Contains(right, before) || slices.Contains(right, before-1) {
+		t.Errorf("moving right before side = %v, want %d..39", right, before)
+	}
+	if !slices.Contains(right, after-1) || slices.Contains(right, after) {
+		t.Errorf("moving right after side = %v, want 44..%d", right, after-1)
+	}
+
+	left := shelfWarmOrder(40, 44, n, -1)
+	if len(left) != shelfWarmAhead+shelfWarmBehind {
+		t.Errorf("moving left warms %d records, want %d", len(left), shelfWarmAhead+shelfWarmBehind)
+	}
+	if got := left[len(left)-1]; got != 39 {
+		t.Errorf("moving left last asked is %d, want the record before the view", got)
+	}
+	if !slices.Contains(left, 40-shelfWarmAhead) || slices.Contains(left, 40-shelfWarmAhead-1) {
+		t.Errorf("moving left before side = %v, want %d..39", left, 40-shelfWarmAhead)
+	}
+	if !slices.Contains(left, 44+shelfWarmBehind-1) || slices.Contains(left, 44+shelfWarmBehind) {
+		t.Errorf("moving left after side = %v, want 44..%d", left, 44+shelfWarmBehind-1)
+	}
+
+	for _, i := range shelfWarmOrder(0, 3, 5, 1) {
+		if i < 3 || i >= 5 {
+			t.Errorf("warm at start includes %d: %v", i, shelfWarmOrder(0, 3, 5, 1))
+		}
+	}
+	if got := shelfWarmOrder(2, 5, 5, 0); !slices.Equal(got, []int{0, 1}) {
+		t.Errorf("warm at end = %v, want [0 1]", got)
+	}
+	if got := shelfWarmOrder(0, 0, 0, 0); got != nil {
+		t.Errorf("warm of empty shelf = %v", got)
 	}
 }
 

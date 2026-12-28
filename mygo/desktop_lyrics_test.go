@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/qier222/YesPlayMusic/mygo/internal/app/lyrics"
@@ -119,8 +120,9 @@ func TestDesktopLyricsOverlayView(t *testing.T) {
 
 	d := &desktopLyrics{
 		settings: live, lyrics: l, playback: pb,
-		fontSize: ui.NewSignal(settings.DesktopLyricFontDefault),
-		locked:   ui.NewSignal(false),
+		fontSize:    ui.NewSignal(settings.DesktopLyricFontDefault),
+		locked:      ui.NewSignal(false),
+		lockedHover: ui.NewSignal(false),
 	}
 	pb.Seek(time.Second)
 	tt := ui.NewTester(d.view, dlWidth, 360)
@@ -175,15 +177,49 @@ func TestDesktopLyricsOverlayView(t *testing.T) {
 		t.Error("lock state not set or saved")
 	}
 
-	// Leaving a locked overlay hides the pill; hovering its strip brings it back to unlock.
+	// Leaving a locked overlay hides every control.
 	tt.MoveTo(ui.Point{X: -10, Y: -10})
 	tt.Advance(200 * time.Millisecond)
 	tt.Frame()
 	if _, ok := tt.Find(l10n.DesktopLyricFontLarger()); ok {
 		t.Error("control pill still shown while locked and unhovered")
 	}
-	tt.MoveTo(ui.Point{X: dlWidth / 2, Y: dlTipClear + dlToolbarH/2})
+	if _, ok := tt.Find(l10n.DesktopLyricUnlockTip()); ok {
+		t.Error("unlock button still shown while locked and unhovered")
+	}
+	img = tt.Image()
+	for y := 0; y < dlTipClear+dlToolbarH; y++ {
+		for x := 0; x < dlWidth; x++ {
+			if a := img.RGBAAt(x, y).A; a != 0 {
+				t.Fatalf("locked overlay paints at (%d,%d) in the control strip: alpha %d", x, y, a)
+			}
+		}
+	}
+	// The desktop cursor can reveal the unlock button through the lyric area
+	// even while the window receives no native hover events there.
+	bounds := mygo.Rectangle{X: -1300, Y: 300, Width: dlWidth, Height: 360}
+	point := mygo.Point{X: bounds.X + dlWidth/2, Y: bounds.Y + dlTipClear + dlToolbarH + dlStripGap + 20}
+	d.lockedHover.Set(lyricsContainsPointer(bounds, point))
 	tt.Advance(200 * time.Millisecond)
+	tt.Frame()
+	unlock, ok := tt.Find(l10n.DesktopLyricUnlockTip())
+	if !ok {
+		t.Fatal("locked hover shows no unlock button")
+	}
+	if unlock.Center().X != dlWidth/2 {
+		t.Errorf("unlock button center = %v, want x = %v", unlock.Center(), dlWidth/2)
+	}
+	if _, ok := tt.Find(l10n.DesktopLyricFontLarger()); ok {
+		t.Error("locked hover shows the other controls too")
+	}
+	point.Y = bounds.Y + bounds.Height
+	d.lockedHover.Set(lyricsContainsPointer(bounds, point))
+	tt.Frame()
+	if _, ok := tt.Find(l10n.DesktopLyricUnlockTip()); ok {
+		t.Error("unlock button stayed visible when the desktop cursor left the overlay")
+	}
+	point.Y--
+	d.lockedHover.Set(lyricsContainsPointer(bounds, point))
 	tt.Frame()
 	if err := tt.Click(l10n.DesktopLyricUnlockTip()); err != nil {
 		t.Fatalf("click unlock button: %v", err)
@@ -194,4 +230,57 @@ func TestDesktopLyricsOverlayView(t *testing.T) {
 	if live.DesktopLyricLocked() {
 		t.Error("unlocked state not saved")
 	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Frame()
+	// The lock button keeps its slot when the pill grows around it, so the
+	// pointer that clicked unlock stays over the same button.
+	lock, ok := tt.Find(l10n.DesktopLyricLockTip())
+	if !ok {
+		t.Fatal("unlocked pill shows no lock button")
+	}
+	if absf(lock.Center().X-unlock.Center().X) > 0.5 || absf(lock.Center().Y-unlock.Center().Y) > 0.5 {
+		t.Errorf("lock button moved under the pointer: unlock %v, lock %v", unlock.Center(), lock.Center())
+	}
+	if _, ok := tt.Find(l10n.DesktopLyricFontLarger()); !ok {
+		t.Error("unlocked pill hides the other controls")
+	}
+
+	// A light background card switches the lyrics to dark ink with a light
+	// halo, so no black stroke shows on white.
+	live.SetDesktopLyricBackground("#FFFFFF")
+	tt.Advance(200 * time.Millisecond)
+	tt.Frame()
+	line, ok := tt.Find("First line")
+	if !ok {
+		t.Fatal("current line missing with background")
+	}
+	img = tt.Image()
+	if got := img.RGBAAt(int(line.X)-12, int(line.Y+line.H/2)); got.A != 255 || got.R < 245 || got.G < 245 || got.B < 245 {
+		t.Errorf("white card not painted behind lyrics: %+v", got)
+	}
+	dark, total := 0, 0
+	for y := int(line.Y); y < int(line.Y+line.H); y++ {
+		for x := int(line.X); x < int(line.X+line.W); x++ {
+			c := img.RGBAAt(x, y)
+			if c.A > 0 {
+				total++
+				if c.R < 90 && c.G < 90 && c.B < 90 {
+					dark++
+				}
+			}
+		}
+	}
+	if total > 0 && dark < total/20 {
+		t.Errorf("lyrics on white card have %d dark of %d painted pixels, want dark ink", dark, total)
+	}
+	if _, ok := tt.Find("First line"); !ok {
+		t.Error("current line lost after background change")
+	}
+}
+
+func absf(v float32) float32 {
+	if v < 0 {
+		return -v
+	}
+	return v
 }

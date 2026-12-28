@@ -2,6 +2,9 @@
 package theme
 
 import (
+	"fmt"
+	"strings"
+
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -80,5 +83,86 @@ func Glass(c s.Color) s.Color {
 // Clear is c seen through entirely, for c to fade in from: fading from
 // s.Transparent passes through gray.
 func Clear(c s.Color) s.Color { return c.Alpha(0) }
+
+// ParseLyricBackground parses the desktop lyrics background color kept in
+// the settings: empty or fully transparent is transparent, and ok is false
+// for anything that is not a hex color.
+func ParseLyricBackground(value string) (s.Color, bool) {
+	if strings.TrimSpace(value) == "" {
+		return s.Transparent, true
+	}
+	c, err := s.ParseHex(value)
+	if err != nil {
+		return s.Transparent, false
+	}
+	if c.A == 0 {
+		return s.Transparent, true
+	}
+	return c, true
+}
+
+// LyricBackground parses the desktop lyrics background color kept in the
+// settings: empty is transparent, and anything invalid falls back to it.
+func LyricBackground(value string) s.Color {
+	c, ok := ParseLyricBackground(value)
+	if !ok {
+		return s.Transparent
+	}
+	return c
+}
+
+// LyricHex is the stored form of c: "#RRGGBB" or "#RRGGBBAA", empty for
+// transparent.
+func LyricHex(c s.Color) string {
+	if !c.IsSet() || c.A == 0 {
+		return ""
+	}
+	if c.A == 255 {
+		return fmt.Sprintf("#%02X%02X%02X", c.R, c.G, c.B)
+	}
+	return fmt.Sprintf("#%02X%02X%02X%02X", c.R, c.G, c.B, c.A)
+}
+
+// LyricPalette is the ink and halo of the desktop lyrics over a background.
+type LyricPalette struct {
+	Text, Translation, Next, NextTranslation, Empty s.Color
+	// Halo is the color opposite the ink of the text stroke and shadow.
+	Halo s.Color
+}
+
+var (
+	lyricOnDark = LyricPalette{
+		Text:            s.Hex("#FFFFFF"),
+		Translation:     s.RGBA(255, 255, 255, 0.94),
+		Next:            s.RGBA(255, 255, 255, 0.76),
+		NextTranslation: s.RGBA(255, 255, 255, 0.68),
+		Empty:           s.RGBA(255, 255, 255, 0.88),
+		Halo:            s.Hex("#000000"),
+	}
+	lyricOnLight = LyricPalette{
+		Text:            s.RGBA(18, 18, 22, 0.96),
+		Translation:     s.RGBA(24, 24, 30, 0.88),
+		Next:            s.RGBA(18, 18, 22, 0.72),
+		NextTranslation: s.RGBA(18, 18, 22, 0.62),
+		Empty:           s.RGBA(18, 18, 22, 0.80),
+		Halo:            s.Hex("#FFFFFF"),
+	}
+)
+
+// LyricPaletteFor picks ink that reads over bg. A transparent background
+// keeps white ink with a dark halo; a tinted background picks dark ink with
+// a light halo on light colors, so no dark stroke shows on a white card.
+func LyricPaletteFor(bg s.Color) LyricPalette {
+	if !bg.IsSet() || bg.A == 0 {
+		return lyricOnDark
+	}
+	// Rec. 709 luma in sRGB: around 140 the contrast of near-black and white
+	// ink crosses over.
+	luma := 0.2126*float32(bg.R) + 0.7152*float32(bg.G) + 0.0722*float32(bg.B)
+	if luma > 140 {
+		return lyricOnLight
+	}
+	return lyricOnDark
+}
 
 func abs(x float32) float32 { return max(x, -x) }

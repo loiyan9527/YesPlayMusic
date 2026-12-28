@@ -38,3 +38,14 @@ func (s *Settings) DesktopLyricLocked() bool {
 func (s *Settings) SetDesktopLyricLocked(on bool) {
 	s.change(func(p *platform.Prefs) { p.DesktopLyricLocked = on })
 }
+
+// DesktopLyricBackground is the color behind the desktop lyrics text, as
+// "#rrggbb" or "#rrggbbaa"; empty means transparent.
+func (s *Settings) DesktopLyricBackground() string {
+	return s.read(func(p *platform.Prefs) any { return p.DesktopLyricBackground }).(string)
+}
+
+// SetDesktopLyricBackground remembers the desktop lyrics background color.
+func (s *Settings) SetDesktopLyricBackground(color string) {
+	s.change(func(p *platform.Prefs) { p.DesktopLyricBackground = color })
+}

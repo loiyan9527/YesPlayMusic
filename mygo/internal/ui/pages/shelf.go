@@ -27,6 +27,11 @@ const (
 	shelfSpineWidth   = 60  // of every record: keeps the covers the same size
 	shelfOpenWidth    = 420
 	shelfFade         = 120
+	// Records around the view whose cover colors are taken ahead of time.
+	shelfWarmStill  = 16
+	shelfWarmAhead  = 32 // while moving, ahead of the motion
+	shelfWarmBehind = 8  // and behind it
+	shelfWarmJump   = 24 // around the destination of a jump
 )
 
 var shelfSpring = theme.Curve(520*time.Millisecond, theme.Springy(0.06))
@@ -254,6 +259,7 @@ func (sh *shelf) goTo(i int) {
 	sh.expand.Set(0)
 	sh.pos.Animate(float32(i), shelfAnimation(sh.pos.Peek(), float32(i)))
 	sh.l.shelf.id(sh.tab).Set(entries[i].ID)
+	sh.warmAround(i)
 }
 
 func (sh *shelf) openEntry(i int) {
@@ -271,6 +277,7 @@ func (sh *shelf) view() {
 		if !sh.dragging.Peek() && i != sh.target {
 			sh.target = i
 			sh.pos.Animate(float32(i), shelfAnimation(sh.pos.Peek(), float32(i)))
+			sh.warmAround(i)
 		}
 	})
 	// Only pull out the middle record once the shelf has come to rest.
@@ -321,6 +328,101 @@ func (sh *shelf) frame() shelfFrame {
 	return sh.geometry.Get().frame(sh.pos.Get(), sh.width.Get(), sh.expand.Get())
 }
 
+// warm takes the colors of the records around the view, so they have them
+// when they come in instead of starting with the plain palette. It asks for
+// the records nearest the view last, as the palette workers take the last
+// asked first.
+func (sh *shelf) warm(f shelfFrame) {
+	pal := sh.l.Palettes
+	if pal == nil {
+		return
+	}
+	entries := f.g.entries
+	first, end := f.visible()
+	dir := 0
+	if sh.pos != nil {
+		switch v := sh.pos.Velocity(); {
+		case v > 0.05:
+			dir = 1
+		case v < -0.05:
+			dir = -1
+		default:
+			if target := sh.pos.Target(); target > sh.pos.Peek()+0.01 {
+				dir = 1
+			} else if target < sh.pos.Peek()-0.01 {
+				dir = -1
+			}
+		}
+	}
+	for _, i := range shelfWarmOrder(first, end, len(entries), dir) {
+		pal.Warm(entries[i].Cover)
+	}
+}
+
+// warmAround takes the colors of the records near i, for a jump whose
+// destination is known before its view is.
+func (sh *shelf) warmAround(i int) {
+	pal := sh.l.Palettes
+	if pal == nil {
+		return
+	}
+	entries := sh.geometry.Peek().entries
+	if len(entries) == 0 {
+		return
+	}
+	i = min(max(i, 0), len(entries)-1)
+	lo, hi := max(i-shelfWarmJump, 0), min(i+shelfWarmJump+1, len(entries))
+	for d := shelfWarmJump; d >= 0; d-- {
+		if j := i - d; j >= lo {
+			pal.Warm(entries[j].Cover)
+		}
+		if d > 0 {
+			if j := i + d; j < hi {
+				pal.Warm(entries[j].Cover)
+			}
+		}
+	}
+}
+
+// shelfWarmOrder are the records around the view [first, end) to take colors
+// of, in the order to ask: the last asked is loaded first, so the farthest
+// records are asked first and those nearest the view last. While moving, the
+// side the shelf moves toward gets more records than the side it leaves.
+func shelfWarmOrder(first, end, n, dir int) []int {
+	if n <= 0 {
+		return nil
+	}
+	first = min(max(first, 0), n)
+	end = min(max(end, first), n)
+	before, after := shelfWarmStill, shelfWarmStill
+	switch {
+	case dir > 0:
+		before, after = shelfWarmBehind, shelfWarmAhead
+	case dir < 0:
+		before, after = shelfWarmAhead, shelfWarmBehind
+	}
+	lo, hi := max(first-before, 0), min(end+after, n)
+	order := make([]int, 0, (first-lo)+(hi-end))
+	addBefore := func() {
+		for i := lo; i < first; i++ {
+			order = append(order, i)
+		}
+	}
+	addAfter := func() {
+		for i := hi - 1; i >= end; i-- {
+			order = append(order, i)
+		}
+	}
+	if dir < 0 {
+		addAfter()
+		addBefore()
+	} else {
+		addBefore()
+		addAfter()
+	}
+	return order
+}
+
 func (sh *shelf) records() {
 	frame := ui.NewMemoFunc(sh.frame, nil)
 	// ui.For reuses rows only when the item compares equal. Pass indices,
@@ -329,6 +431,7 @@ func (sh *shelf) records() {
 	items := ui.NewMemoFunc(func() []int {
 		f := frame.Get()
 		first, end := f.visible()
+		sh.warm(f)
 		out := make([]int, 0, end-first)
 		for i := first; i < end; i++ {
 			out = append(out, i)

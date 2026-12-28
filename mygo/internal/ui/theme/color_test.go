@@ -52,3 +52,56 @@ func TestTheAccentTurnsSeeThroughWhiteWhenTheWindowIsNotActive(t *testing.T) {
 		t.Errorf("InactiveAccent = %+v, want white at 108/255", InactiveAccent)
 	}
 }
+
+func TestLyricBackgroundParsingAndInk(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want s.Color
+		ok   bool
+	}{
+		{"", s.Transparent, true},
+		{"   ", s.Transparent, true},
+		{"#ffffff", s.RGB(255, 255, 255), true},
+		{"#00000080", s.RGBA(0, 0, 0, 128.0/255), true},
+		{"#fff0", s.Transparent, true},
+		{"nope", s.Transparent, false},
+		{"#12345", s.Transparent, false},
+	} {
+		got, ok := ParseLyricBackground(tc.in)
+		if ok != tc.ok || got != tc.want {
+			t.Errorf("ParseLyricBackground(%q) = %+v, %v; want %+v, %v", tc.in, got, ok, tc.want, tc.ok)
+		}
+	}
+	if got := LyricBackground("nope"); got != s.Transparent {
+		t.Errorf("invalid background = %+v, want transparent", got)
+	}
+	for c, want := range map[s.Color]string{
+		s.Transparent:        "",
+		s.RGBA(255, 0, 0, 0): "",
+		s.RGB(255, 0, 0):     "#FF0000",
+		s.RGBA(1, 2, 3, 0.5): "#01020380",
+	} {
+		if got := LyricHex(c); got != want {
+			t.Errorf("LyricHex(%+v) = %q, want %q", c, got, want)
+		}
+	}
+
+	// Transparent keeps the dark-halo light ink used over any wallpaper.
+	dark := LyricPaletteFor(s.Transparent)
+	if dark.Text.R < 240 || dark.Halo.R > 15 {
+		t.Errorf("transparent palette = %+v, want light ink with dark halo", dark)
+	}
+	// A white card gets dark ink and a white halo, never a black stroke.
+	light := LyricPaletteFor(s.RGB(255, 255, 255))
+	if light.Text.R > 60 || light.Halo.R < 240 {
+		t.Errorf("white palette = %+v, want dark ink with light halo", light)
+	}
+	// A dark card keeps light ink and a dark halo.
+	black := LyricPaletteFor(s.RGB(20, 20, 24))
+	if black.Text.R < 240 || black.Halo.R > 15 {
+		t.Errorf("dark palette = %+v, want light ink with dark halo", black)
+	}
+	if got := LyricPaletteFor(s.RGBA(255, 255, 255, 0)); got != dark {
+		t.Errorf("clear background palette = %+v, want transparent palette", got)
+	}
+}

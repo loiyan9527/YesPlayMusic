@@ -130,3 +130,16 @@ func (l *Live) IslandPrimaryDisplay() bool { l.changes.Get(); return l.Settings.
 
 // SetIslandPrimaryDisplay both saves the choice and moves an open island.
 func (l *Live) SetIslandPrimaryDisplay(on bool) { l.Settings.SetIslandPrimaryDisplay(on); l.bump() }
+
+// DesktopLyricBackground follows the background color of the desktop lyrics.
+func (l *Live) DesktopLyricBackground() string {
+	l.changes.Get()
+	return l.Settings.DesktopLyricBackground()
+}
+
+// SetDesktopLyricBackground both saves the background color and repaints the
+// desktop lyrics.
+func (l *Live) SetDesktopLyricBackground(color string) {
+	l.Settings.SetDesktopLyricBackground(color)
+	l.bump()
+}

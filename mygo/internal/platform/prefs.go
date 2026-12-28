@@ -58,6 +58,9 @@ type Prefs struct {
 	// and lets clicks pass through it.
 	DesktopLyricFontSize int  `json:"desktopLyricFontSize,omitempty"`
 	DesktopLyricLocked   bool `json:"desktopLyricLocked,omitempty"`
+	// DesktopLyricBackground is the color behind the desktop lyrics text,
+	// "#rrggbb" or "#rrggbbaa"; empty is transparent.
+	DesktopLyricBackground string `json:"desktopLyricBackground,omitempty"`
 	// These are on unless turned off, so nil is on.
 	KeepRunning             *bool `json:"keepRunning,omitempty"`
 	TrackChangeNotification *bool `json:"trackChangeNotification,omitempty"`

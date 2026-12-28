@@ -240,6 +240,10 @@ func (p *Pages) lyricsChoices() {
 		widget.Toggle(l10n.SettingsDesktopLyric(), func() bool { return set.On(settings.DesktopLyric) }, func(v bool) { set.Set(settings.DesktopLyric, v) })
 	})
 	settingsRule()
+	settingsRow(68, l10n.SettingsDesktopLyricBackground(), l10n.SettingsDesktopLyricBackgroundHint(), nil, func() {
+		p.desktopLyricBackground(set)
+	})
+	settingsRule()
 	settingsRow(64, l10n.SettingsLyricFont(), "", nil, func() {
 		pick(l10n.SettingsLyricFont(), func() string { return lyricFontName(set.LyricFont()) }, func() []widget.Option {
 			var items []widget.Option
@@ -268,6 +272,153 @@ func gainModeName(m model.GainMode) string {
 		return l10n.GainModeAlbum()
 	}
 	return l10n.GainModeSmart()
+}
+
+// desktopLyricBackground is the settings control of the color behind the
+// desktop lyrics: a pill showing the current color, opening a picker of
+// presets and any hex color. Transparent is the default.
+func (p *Pages) desktopLyricBackground(set *settings.Live) {
+	open := ui.NewSignal(false)
+	hex := ui.NewSignal("")
+	preview := ui.NewSignal(theme.LyricBackground(""))
+	ui.ButtonBase().Label(l10n.SettingsDesktopLyricBackground()).OnClick(func() {
+		current := set.DesktopLyricBackground()
+		hex.Set(current)
+		preview.Set(theme.LyricBackground(current))
+		open.Set(true)
+	}).Group().Style(s.NoShrink(true)).Children(func() {
+		ui.Row().Style(
+			s.Height(40), s.PaddingX(12), s.Gap(8), s.Radius(20), s.Align(s.Center),
+			s.Background(s.RGBA(255, 255, 255, 0.08)),
+			s.GroupHover(s.Background(s.RGBA(255, 255, 255, 0.12))), theme.FadeColors,
+		).Children(func() {
+			ui.Dynamic(func() { lyricSwatch(theme.LyricBackground(set.DesktopLyricBackground()), 20) })
+			ui.Text(func() string { return lyricBackgroundName(set.DesktopLyricBackground()) }).
+				Style(theme.Text(13, 700, theme.Semi), s.TextColor(theme.Ink))
+			widget.Icon("chevron-down", 16, theme.Muted)
+		})
+	})
+	widget.DialogCard(open, l10n.SettingsDesktopLyricBackground(), 440, func() {
+		ui.Row().Style(
+			s.Width(s.Fill), s.Height(92), s.PaddingX(16), s.Radius(16), s.Align(s.Center), s.Justify(s.Center),
+			s.BorderWidth(1), s.BorderColor(s.RGBA(255, 255, 255, 0.12)),
+			s.Dynamic(func() s.Attr { return s.Background(preview.Get()) }),
+		).Children(func() {
+			ui.Text(l10n.LyricFontPreview()).Style(
+				s.Dynamic(func() s.Attr { return theme.LyricText(22, set.LyricFont() == settings.LyricFontStandard) }),
+				s.MaxWidth(s.Percent(100)),
+				s.Dynamic(func() s.Attr {
+					pal := theme.LyricPaletteFor(preview.Get())
+					return s.Of(
+						s.TextColor(pal.Text),
+						ui.TextStroke(1.2, pal.Halo.Alpha(0.62)),
+						ui.TextShadow(0, 1, 4, pal.Halo.Alpha(0.55)),
+					)
+				}),
+			)
+		})
+		presets := []s.Color{s.Transparent, s.Hex("#000000"), s.Hex("#1F1F23"), s.Hex("#FFFFFF"), s.Hex("#F2F2F2")}
+		ui.Row().Style(s.MarginTop(16), s.Gap(10), s.Align(s.Center)).Children(func() {
+			for _, preset := range presets {
+				preset := preset
+				label := func() string {
+					if preset.A == 0 {
+						return l10n.DesktopLyricBackgroundTransparent()
+					}
+					return theme.LyricHex(preset)
+				}
+				chosen := func() bool {
+					c, ok := theme.ParseLyricBackground(hex.Get())
+					return ok && theme.LyricHex(c) == theme.LyricHex(preset)
+				}
+				ui.ButtonBase().Label(label()).Tooltip(label).AccessSelected(chosen).OnClick(func() {
+					hex.Set(theme.LyricHex(preset))
+					preview.Set(preset)
+				}).Group().Style(s.NoShrink(true)).Children(func() {
+					ui.Row().Style(
+						s.Size(36), s.Radius(18), s.Align(s.Center), s.Justify(s.Center),
+						s.BorderWidth(2), s.BorderColor(theme.Clear(theme.Ink)), s.When(chosen, s.BorderColor(theme.Ink)),
+						theme.FadeColors, s.GroupHover(s.Scale(1.08)),
+					).Children(func() {
+						lyricSwatch(preset, 24)
+					})
+				})
+			}
+		})
+		var field ui.Element
+		widget.FieldShell(44, func() { field.Focus() }, func() {
+			field = ui.TextInputBase(hex).Placeholder("#RRGGBB / #RRGGBBAA").MaxLength(9).
+				OnChange(func() {
+					if c, ok := theme.ParseLyricBackground(hex.Get()); ok {
+						preview.Set(c)
+					}
+				}).
+				OnSubmit(func() {
+					if c, ok := theme.ParseLyricBackground(hex.Get()); ok {
+						set.SetDesktopLyricBackground(theme.LyricHex(c))
+						open.Set(false)
+					}
+				}).
+				Label(l10n.DesktopLyricBackgroundHex()).
+				Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), theme.Text(14, 500, theme.Body), theme.Field, s.TextColor(theme.Ink))
+		}).Style(s.MarginTop(16))
+		ui.Show(func() bool {
+			_, ok := theme.ParseLyricBackground(hex.Get())
+			return !ok
+		}, func() {
+			ui.Text(l10n.DesktopLyricBackgroundInvalid()).Style(
+				s.MarginTop(8), theme.Text(12, 500, theme.Body), s.TextColor(theme.Error),
+			)
+		})
+		widget.DialogButtons(l10n.ActionCancel(), func() { open.Set(false) }, l10n.ActionConfirm(), func() {
+			c, ok := theme.ParseLyricBackground(hex.Get())
+			if !ok {
+				return
+			}
+			set.SetDesktopLyricBackground(theme.LyricHex(c))
+			open.Set(false)
+		}, func() bool {
+			_, ok := theme.ParseLyricBackground(hex.Get())
+			return ok
+		}, false)
+	})
+}
+
+// lyricBackgroundName is what the settings row shows for a stored background
+// color: the transparent label or its hex value.
+func lyricBackgroundName(value string) string {
+	c := theme.LyricBackground(value)
+	if c.A == 0 {
+		return l10n.DesktopLyricBackgroundTransparent()
+	}
+	return theme.LyricHex(c)
+}
+
+// lyricSwatch is a round sample of a background color; transparent draws a
+// checkerboard so it reads as no color at all.
+func lyricSwatch(c s.Color, size float32) ui.Element {
+	el := ui.Box().Style(
+		s.Size(size), s.Radius(size/2), s.NoShrink(true),
+		s.BorderWidth(1), s.BorderColor(s.RGBA(255, 255, 255, 0.28)),
+	)
+	if c.A > 0 {
+		return el.Style(s.Background(c))
+	}
+	el = el.Style(s.Background(s.Hex("#18181B")))
+	return el.Draw(func(pt *ui.Painter, r ui.Rect) {
+		cell := max(float32(4), size/4)
+		pt.Clip(r, size/2, func() {
+			for y := float32(0); y < r.H; y += cell {
+				for x := float32(0); x < r.W; x += cell {
+					fill := s.RGBA(255, 255, 255, 0.10)
+					if int(x/cell+y/cell)%2 == 0 {
+						fill = s.RGBA(255, 255, 255, 0.30)
+					}
+					pt.Fill(ui.Rect{X: r.X + x, Y: r.Y + y, W: min(cell, r.W-x), H: min(cell, r.H-y)}, fill, 0)
+				}
+			}
+		})
+	})
 }
 
 // playbackChoices are what the app does around playing, and ReplayGain.
