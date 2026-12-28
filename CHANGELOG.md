@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [3.2.4] - 2026-12-28
+
+- 桌面歌词锁定时只显示居中的解锁按钮。将鼠标移入歌词区域即可唤出按钮，解锁时按钮保持原位，点击歌词仍可穿透。Wayland 下可将鼠标移到按钮位置唤出。 / Locked desktop lyrics show only the centered unlock button. Hover over the lyrics to reveal it. The button stays in place as the controls expand, and clicks on the lyrics still pass through. On Wayland, hover over the button position to reveal it.
+- 「设置 → 通用 → 歌词」新增桌面歌词背景，可选预设或自定义颜色，默认透明。浅色背景自动使用深色文字和浅色描边。 / Desktop lyrics in Settings → General → Lyrics now offer preset and custom background colors, with transparent as the default. Light backgrounds use dark text with a light outline.
+- 修复 Windows 桌面歌词被其他普通窗口盖住后无法恢复置顶的问题。 / Fixed desktop lyrics on Windows failing to return to the top after being covered by other standard windows.
+- 唱片架提前读取邻近封面的颜色，减少快速滚动或跳转时书脊短暂发黑。 / The record shelf preloads colors from nearby covers to reduce dark spines during fast scrolling and jumps.
+
 ## [3.2.3] - 2026-12-26
 
 - 重新设计桌面歌词：透明背景、当前句与下一句同屏显示原词与译文、悬停出现操控胶囊、可锁定位置并点击穿透、可调字号、可切歌与关闭。 / Redesigned desktop lyrics with a transparent overlay, current and next lines with translations, a hover control pill, lockable click-through position, font sizing and track controls.
@@ -105,7 +112,8 @@ YesPlayMusic 用 Flutter 重写的第一个版本。
 - 日志写进本地文件，设置 → 关于 里可以打开。
 - 匿名使用统计，可以在 设置 → 关于 里关闭。
 
-[Unreleased]: https://github.com/qier222/YesPlayMusic/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/loiyan9527/YesPlayMusic/compare/v3.2.4...HEAD
+[3.2.4]: https://github.com/loiyan9527/YesPlayMusic/compare/v3.2.3...v3.2.4
 [3.2.0]: https://github.com/qier222/YesPlayMusic/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/qier222/YesPlayMusic/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/qier222/YesPlayMusic/compare/v3.0.0...v3.1.0
