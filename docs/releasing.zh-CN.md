@@ -94,7 +94,7 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOW
 
 配好之后，`package.sh` 会带上 Sparkle 2（macOS，经 `mygo/native/updater` 调用）或 WinSparkle 0.8.1（Windows），并用 `-X main.updates=sparkle` 构建，和 3.1 一样每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
 
-macOS 任务跑在 GitHub 的 `macos-latest` 运行器上；Go 版不需要特定的 Xcode（3.1 用的 `xcode-27` 运行器标签不再使用）。
+macOS 任务跑在 GitHub 的 `macos-15-intel` 运行器上，两种架构都在该运行器上构建；Go 版不需要特定的 Xcode（3.1 用的 `xcode-27` 运行器标签不再使用），`macos-latest`（macOS 26 arm64）此前一直无法分配到。
 
 ### WinGet 提交（winget-pkgs）
 

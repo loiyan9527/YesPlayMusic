@@ -94,7 +94,7 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # file contents → WINDO
 
 Once configured, `package.sh` bundles Sparkle 2 (macOS, called through `mygo/native/updater`) or WinSparkle 0.8.1 (Windows) and builds with `-X main.updates=sparkle`. They check daily, as 3.1 did. Source builds and Linux builds show the newest GitHub version in Settings → About.
 
-The macOS jobs run on GitHub's `macos-latest` runners; the Go version needs no particular Xcode (3.1's runner label `xcode-27` is no longer used).
+The macOS jobs run on GitHub's `macos-15-intel` runners, which build both architectures; the Go version needs no particular Xcode (3.1's runner label `xcode-27` is no longer used), and `macos-latest` (macOS 26 arm64) was not being acquired.
 
 ### WinGet submission (winget-pkgs)
 
